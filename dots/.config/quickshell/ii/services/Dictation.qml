@@ -111,14 +111,27 @@ Singleton {
         transcriber.running = true;
     }
 
+    // Where the last phrase was typed, to keep consecutive phrases apart
+    property string lastTypedWindow: ""
+    property real lastTypedAt: 0
+    readonly property int continueWindowMs: 120000
+
     function deliver(text) {
         root.lastText = text;
         if (Config.options.dictation.output === "clipboard") {
             Quickshell.execDetached(["wl-copy", "--", text]);
-        } else {
-            // Type into the focused window; keep a copy in the clipboard if typing fails
-            Quickshell.execDetached(["bash", "-c", 'printf %s "$1" | wtype - || printf %s "$1" | wl-copy', "_", text]);
+            return;
         }
+        // The field contents are invisible to us: assume a phrase dictated into
+        // the same window shortly after the previous one continues it.
+        const windowId = Compositor.activeWindow?.address ?? "";
+        const continues = windowId.length > 0 && windowId === root.lastTypedWindow
+            && Date.now() - root.lastTypedAt < root.continueWindowMs;
+        const typed = continues ? ` ${text}` : text;
+        root.lastTypedWindow = windowId;
+        root.lastTypedAt = Date.now();
+        // Type into the focused window; keep a copy in the clipboard if typing fails
+        Quickshell.execDetached(["bash", "-c", 'printf %s "$1" | wtype - || printf %s "$1" | wl-copy', "_", typed]);
     }
 
     function finishTranscription() {
