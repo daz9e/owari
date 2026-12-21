@@ -34,7 +34,7 @@ Options provided by `end4.nixosModules.default`:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `end4.username` | `"daze"` | User that receives the end4 home-manager configuration. |
+| `end4.username` | `"daze"` (`null` in `nixosModules.system`) | User added to `uinput ydotool video input networkmanager` and, in the default module, given the end4 home-manager configuration. |
 | `end4.enableHomeManager` | `true` | Register the home-manager module for `end4.username`. |
 
 The default module enables niri, XWayland Satellite, XDG portals (gtk + gnome),
@@ -49,6 +49,12 @@ JetBrainsMono NF, Twemoji).
 `homeManagerModules.default` is also exported. It only manages the user
 environment and dotfiles; the system module above is still needed for niri,
 portals, udev/uinput, `ydotoold` and the daemon services.
+
+If the host already imports home-manager, use `nixosModules.system` plus
+`home-manager.users.<name>.imports = [ end4.homeManagerModules.end4 ]` and set
+`end4.username = "<name>"` for the groups. `nixosModules.default` also works
+there, but only when `end4.inputs.home-manager.follows` points at the host's
+home-manager (two different revisions declare the same options).
 
 ## Changing wallpapers / colors
 

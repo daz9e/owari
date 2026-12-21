@@ -10,11 +10,6 @@ in
   ];
 
   options.end4 = {
-    username = lib.mkOption {
-      type = lib.types.str;
-      default = "daze";
-      description = "The user that receives the end4 home-manager configuration.";
-    };
     enableHomeManager = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -23,7 +18,7 @@ in
   };
 
   config = lib.mkIf cfg.enableHomeManager {
-    users.users.${cfg.username}.extraGroups = [ "uinput" "ydotool" ];
+    end4.username = lib.mkDefault "daze";
     home-manager.useGlobalPkgs = true;
     home-manager.useUserPackages = true;
     home-manager.backupFileExtension = lib.mkDefault "end4-backup";
