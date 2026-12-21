@@ -36,7 +36,7 @@ Scope { // Scope
             exclusiveZone: root.pinned ? implicitHeight - (Appearance.sizes.hyprlandGapsOut) - (Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut) : 0
 
             implicitWidth: dockBackground.implicitWidth
-            BackgroundEffect.blurRegion: Region { item: dockVisualBackground }
+            BackgroundEffect.blurRegion: Region { item: dockVisualBackground; radius: dockVisualBackground.radius }
             WlrLayershell.namespace: "quickshell:dock"
             color: "transparent"
 

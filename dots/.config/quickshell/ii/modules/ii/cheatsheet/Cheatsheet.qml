@@ -43,7 +43,7 @@ Scope { // Scope
             exclusiveZone: 0
             implicitWidth: cheatsheetBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: cheatsheetBackground.height + Appearance.sizes.elevationMargin * 2
-            BackgroundEffect.blurRegion: Region { item: cheatsheetBackground }
+            BackgroundEffect.blurRegion: Region { item: cheatsheetBackground; radius: cheatsheetBackground.radius }
             WlrLayershell.namespace: "quickshell:cheatsheet"
             // Setting this value makes it take its sweet time to open
             // WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand

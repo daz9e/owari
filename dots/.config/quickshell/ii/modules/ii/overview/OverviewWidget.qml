@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Wayland
 Item {
     id: root
+    readonly property alias background: overviewBackground
     required property var screen
     readonly property var monitor: Compositor.monitorFor(screen)
     readonly property int effectiveActiveWorkspaceId: Math.max(1, Math.min(100, monitor?.activeWorkspace?.id ?? 1))

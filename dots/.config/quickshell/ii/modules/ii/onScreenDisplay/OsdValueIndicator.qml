@@ -6,6 +6,7 @@ import Quickshell.Widgets
 
 Item {
     id: root
+    readonly property alias background: valueIndicator
     required property real value
     required property string icon
     required property string name

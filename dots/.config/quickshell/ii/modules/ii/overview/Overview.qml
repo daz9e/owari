@@ -20,7 +20,17 @@ Scope {
         property bool monitorIsFocused: (Compositor.focusedMonitor?.id == monitor?.id)
         visible: GlobalStates.overviewOpen
 
-        BackgroundEffect.blurRegion: Region { item: columnLayout }
+        // Blur only the rounded backgrounds, not the whole column bounding box
+        BackgroundEffect.blurRegion: Region {
+            Region {
+                item: searchWidget.background
+                radius: searchWidget.background.radius
+            }
+            Region {
+                item: overviewLoader.visible ? (overviewLoader.item?.background ?? null) : null
+                radius: overviewLoader.item?.background.radius ?? 0
+            }
+        }
         WlrLayershell.namespace: "quickshell:overview"
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

@@ -14,7 +14,7 @@ Scope {
         visible: (Notifications.popupList.length > 0) && !GlobalStates.screenLocked
         screen: Quickshell.screens.find(s => (Config.ready && Config.options.notifications.forceMonitor.enable) ? s.name === Config.options.notifications.forceMonitor.name : s.name === Compositor.focusedMonitor?.name) ?? null
 
-        BackgroundEffect.blurRegion: Region { item: listview.contentItem }
+        // No blur: one region over the list would also blur the gaps between the rounded cards
         WlrLayershell.namespace: "quickshell:notificationPopup"
         WlrLayershell.layer: WlrLayer.Overlay
         exclusiveZone: 0
