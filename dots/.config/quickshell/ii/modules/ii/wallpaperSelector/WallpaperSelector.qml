@@ -21,7 +21,7 @@ Scope {
             property bool monitorIsFocused: (Compositor.focusedMonitor?.id == monitor?.id)
 
             exclusionMode: ExclusionMode.Ignore
-            BackgroundEffect.blurRegion: Region { item: content.background; radius: content.background.radius }
+            BackgroundEffect.blurRegion: Region { item: Appearance.backgroundBlur ? content.background : null; radius: content.background.radius }
             WlrLayershell.namespace: "quickshell:wallpaperSelector"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand

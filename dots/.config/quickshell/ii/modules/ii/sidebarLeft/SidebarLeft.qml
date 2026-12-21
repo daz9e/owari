@@ -62,7 +62,7 @@ Scope { // Scope
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: root.pin ? sidebarWidth : 0
             implicitWidth: Appearance.sizes.sidebarWidthExtended + Appearance.sizes.elevationMargin
-            BackgroundEffect.blurRegion: Region { item: sidebarLeftBackground }
+            BackgroundEffect.blurRegion: Region { item: Appearance.backgroundBlur ? sidebarLeftBackground : null }
             WlrLayershell.namespace: "quickshell:sidebarLeft"
             // Hyprland 0.49: OnDemand is Exclusive, Exclusive just breaks click-outside-to-close
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand

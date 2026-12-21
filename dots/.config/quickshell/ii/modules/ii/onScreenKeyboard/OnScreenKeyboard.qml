@@ -46,7 +46,7 @@ Scope { // Scope
             implicitWidth: oskBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: oskBackground.height + Appearance.sizes.elevationMargin * 2
             WlrLayershell.namespace: "quickshell:osk"
-            BackgroundEffect.blurRegion: Region { item: oskBackground; radius: oskBackground.radius }
+            BackgroundEffect.blurRegion: Region { item: Appearance.backgroundBlur ? oskBackground : null; radius: oskBackground.radius }
             WlrLayershell.layer: WlrLayer.Overlay
             // Hyprland 0.49: Focus is always exclusive and setting this breaks mouse focus grab
             // WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

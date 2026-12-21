@@ -30,7 +30,7 @@ Scope {
             }
             x: pos.x
             y: pos.y
-            width: searchWidget.background.width
+            width: Appearance.backgroundBlur ? searchWidget.background.width : 0
             height: searchWidget.background.height
             radius: searchWidget.background.radius
         }

@@ -108,11 +108,11 @@ Scope {
             // Blur only the visible pills; the column also contains shadow margins and the hidden protection message
             BackgroundEffect.blurRegion: Region {
                 Region {
-                    item: osdIndicatorLoader.item?.background ?? null
+                    item: Appearance.backgroundBlur ? (osdIndicatorLoader.item?.background ?? null) : null
                     radius: osdIndicatorLoader.item?.background.radius ?? 0
                 }
                 Region {
-                    item: root.protectionMessage !== "" ? protectionMessageBackground : null
+                    item: Appearance.backgroundBlur && root.protectionMessage !== "" ? protectionMessageBackground : null
                     radius: protectionMessageBackground.radius
                 }
             }

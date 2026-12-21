@@ -32,6 +32,9 @@ Singleton {
     }
     property real autoContentTransparency: 0.9
     property real backgroundTransparency: Config?.options.appearance.transparency.enable ? Config?.options.appearance.transparency.automatic ? autoBackgroundTransparency : Config?.options.appearance.transparency.backgroundTransparency : 0
+    // Background blur is only useful behind translucent surfaces. With opaque backgrounds the
+    // pixel-aligned blur region (wl_region has no anti-aliasing) leaks past rounded corners.
+    property bool backgroundBlur: backgroundTransparency > 0
     property real contentTransparency: Config?.options.appearance.transparency.automatic ? autoContentTransparency : Config?.options.appearance.transparency.contentTransparency
 
     m3colors: QtObject {

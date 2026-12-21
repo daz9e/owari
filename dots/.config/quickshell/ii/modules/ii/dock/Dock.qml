@@ -44,7 +44,7 @@ Scope { // Scope
                 }
                 x: pos.x
                 y: pos.y
-                width: dockVisualBackground.width
+                width: Appearance.backgroundBlur ? dockVisualBackground.width : 0
                 height: dockVisualBackground.height
                 radius: dockVisualBackground.radius
             }
