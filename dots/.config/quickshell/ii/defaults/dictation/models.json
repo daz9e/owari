@@ -1,0 +1,96 @@
+[
+  {
+    "id": "nemo-parakeet-tdt-0.6b-v3",
+    "name": "Parakeet TDT v3",
+    "description": "25 European languages, detected automatically",
+    "languages": [
+      "bg",
+      "hr",
+      "cs",
+      "da",
+      "nl",
+      "en",
+      "et",
+      "fi",
+      "fr",
+      "de",
+      "el",
+      "hu",
+      "it",
+      "lv",
+      "lt",
+      "mt",
+      "pl",
+      "pt",
+      "ro",
+      "sk",
+      "sl",
+      "es",
+      "sv",
+      "ru",
+      "uk"
+    ],
+    "languageSelectable": false,
+    "quantization": "int8",
+    "sizeMB": 660,
+    "default": true
+  },
+  {
+    "id": "nemo-parakeet-tdt-0.6b-v2",
+    "name": "Parakeet TDT v2",
+    "description": "English only",
+    "languages": [
+      "en"
+    ],
+    "languageSelectable": false,
+    "quantization": "int8",
+    "sizeMB": 646,
+    "default": false
+  },
+  {
+    "id": "whisper-base",
+    "name": "Whisper Base",
+    "description": "Many languages, small but less accurate",
+    "languages": "auto",
+    "languageSelectable": true,
+    "quantization": "int8",
+    "sizeMB": 109,
+    "default": false,
+    "maxSeconds": 30
+  },
+  {
+    "id": "onnx-community/whisper-small",
+    "name": "Whisper Small",
+    "description": "Many languages, more accurate than Base",
+    "languages": "auto",
+    "languageSelectable": true,
+    "quantization": "int8",
+    "sizeMB": 250,
+    "default": false,
+    "maxSeconds": 30
+  },
+  {
+    "id": "onnx-community/whisper-large-v3-turbo",
+    "name": "Whisper Large v3 Turbo",
+    "description": "Many languages, the most accurate Whisper here. Large and slower",
+    "languages": "auto",
+    "languageSelectable": true,
+    "quantization": "int8",
+    "sizeMB": 1085,
+    "default": false,
+    "maxSeconds": 30
+  },
+  {
+    "id": "gigaam-v4-e2e-ctc",
+    "name": "GigaAM v4",
+    "description": "Russian first, also handles English. Small and fast",
+    "languages": [
+      "ru",
+      "en"
+    ],
+    "languageSelectable": false,
+    "quantization": "int8",
+    "sizeMB": 250,
+    "default": false
+  }
+]
