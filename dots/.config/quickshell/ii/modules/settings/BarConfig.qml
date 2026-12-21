@@ -256,6 +256,28 @@ ContentPage {
         title: Translation.tr("Workspaces")
 
         ConfigSwitch {
+            buttonIcon: "check"
+            text: Translation.tr("Show workspaces")
+            checked: Config.options.bar.workspaces.enable
+            onCheckedChanged: {
+                Config.options.bar.workspaces.enable = checked;
+            }
+        }
+
+        ConfigSpinBox {
+            icon: "width"
+            text: Translation.tr("Notch gap when hidden (px)")
+            enabled: !Config.options.bar.workspaces.enable
+            value: Config.options.bar.notchWidth
+            from: 0
+            to: 500
+            stepSize: 10
+            onValueChanged: {
+                Config.options.bar.notchWidth = value;
+            }
+        }
+
+        ConfigSwitch {
             buttonIcon: "counter_1"
             text: Translation.tr('Always show numbers')
             checked: Config.options.bar.workspaces.alwaysShowNumbers

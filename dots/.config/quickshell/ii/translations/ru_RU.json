@@ -47,6 +47,8 @@
   "at": "в",
   "Math": "Математика",
   "Consider plugging in your device": "Подключите зарядку",
+  "Show workspaces": "Показывать рабочие пространства",
+  "Notch gap when hidden (px)": "Отступ под чёлку, если скрыты (px)",
   "Workspaces shown": "Видимые пространства",
   "Place the corners to trigger at the bottom": "Триггер-углы снизу",
   "No API key\nSet it with /key YOUR_API_KEY": "Нет API-ключа\nУстановите: /key ВАШ_КЛЮЧ",

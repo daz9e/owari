@@ -128,8 +128,15 @@ Item { // Bar content region
             visible: Config.options?.bar.borderless
         }
 
+        Item { // Keeps the side groups out from under a display notch
+            visible: !Config.options.bar.workspaces.enable && Config.options.bar.notchWidth > 0
+            width: Config.options.bar.notchWidth
+            height: 1
+        }
+
         BarGroup {
             id: middleCenterGroup
+            visible: Config.options.bar.workspaces.enable
             anchors.verticalCenter: parent.verticalCenter
             padding: workspacesWidget.widgetPadding
 

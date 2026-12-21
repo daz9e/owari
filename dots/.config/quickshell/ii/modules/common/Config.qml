@@ -258,7 +258,9 @@ Singleton {
                     property bool showPerformanceProfileToggle: false
                     property bool showScreenRecord: false
                 }
+                property int notchWidth: 210 // Gap in the middle of the horizontal bar when workspaces are hidden, 0 for none
                 property JsonObject workspaces: JsonObject {
+                    property bool enable: false
                     property bool monochromeIcons: true
                     property int shown: 10
                     property bool showAppIcons: true

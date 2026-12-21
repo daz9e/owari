@@ -52,6 +52,8 @@
   "at": "at",
   "Math": "Math",
   "Consider plugging in your device": "Consider plugging in your device",
+  "Show workspaces": "Show workspaces",
+  "Notch gap when hidden (px)": "Notch gap when hidden (px)",
   "Workspaces shown": "Workspaces shown",
   "Place the corners to trigger at the bottom": "Place the corners to trigger at the bottom",
   "No API key\nSet it with /key YOUR_API_KEY": "No API key\nSet it with /key YOUR_API_KEY",

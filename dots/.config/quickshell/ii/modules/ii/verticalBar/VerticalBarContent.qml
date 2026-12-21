@@ -107,6 +107,7 @@ Item { // Bar content region
 
         Bar.BarGroup {
             id: middleCenterGroup
+            visible: Config.options.bar.workspaces.enable
             vertical: true
             padding: 6
 
