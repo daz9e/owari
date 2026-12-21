@@ -84,6 +84,16 @@ Scope {
         function cancel(): void {
             Dictation.cancel();
         }
+        function status(): string {
+            return JSON.stringify({
+                phase: Dictation.phase,
+                level: Number(Dictation.level.toFixed(3)),
+                elapsed: Dictation.elapsedSeconds,
+                lastRecording: Dictation.lastRecording,
+                lastDuration: Dictation.lastDuration,
+                lastText: Dictation.lastText
+            });
+        }
         function cycleAnimation(): string {
             Dictation.cycleAnimation();
             return Dictation.animation;
