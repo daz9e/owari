@@ -6,7 +6,7 @@
     models.py remove   [--dir D] --id ID     delete a model, cancelling its download
 
 Every model lives in D/<id> ("/" becomes "--"). A finished model has a
-`.complete` marker. A running download holds an flock on D/.<id>.lock, so it is
+`.complete` marker holding its quantization. A running download holds an flock on D/.<id>.lock, so it is
 visible to other processes and a crashed one never looks like it is running.
 `status` only uses the standard library, it is cheap enough to poll.
 """
@@ -102,6 +102,13 @@ def lock_holder(root: Path, model_id: str) -> int | None:
         return None
 
 
+def is_complete(path: Path, quantization: str | None) -> bool:
+    try:
+        return (path / COMPLETE).read_text(encoding="utf-8").strip() == (quantization or "")
+    except FileNotFoundError:
+        return False
+
+
 def size_on_disk(path: Path) -> int:
     """Bytes written so far, partial files included, preallocated space excluded."""
     total = 0
@@ -113,16 +120,16 @@ def size_on_disk(path: Path) -> int:
     return total
 
 
-def model_status(root: Path, entry: dict) -> dict:
+def model_status(root: Path, entry: dict, quantization: str | None) -> dict:
     model_id = entry["id"]
     path = model_dir(root, model_id)
-    installed = (path / COMPLETE).is_file()
+    installed = is_complete(path, quantization)
     downloading = not installed and lock_holder(root, model_id) is not None
     size = size_on_disk(path)
     progress = None
     if installed:
         progress = 1.0
-    elif downloading and entry.get("sizeMB"):
+    elif downloading and entry.get("sizeMB") and entry["quantization"] == quantization:
         progress = round(min(size / (entry["sizeMB"] * 1e6), 0.99), 3)
     error = ""
     if not installed and not downloading:
@@ -181,17 +188,28 @@ def _fetch(root: Path, kind: str, model_id: str, quantization: str | None, onlin
             _resolver(kind, model_id, local_dir=path, offline=False).resolve_model(quantization=quantization)
     # Download bookkeeping and partial files orphaned by interrupted attempts
     shutil.rmtree(path / ".cache", ignore_errors=True)
-    (path / COMPLETE).touch()
+    (path / COMPLETE).write_text(quantization or "", encoding="utf-8")
     return path
 
 
 def ensure_local(root: Path, model_id: str, quantization: str | None, kind: str = "asr") -> Path:
     """Folder of an installed model. Never touches the network; raises ModelMissing or Busy."""
     path = model_dir(root, model_id)
-    if (path / COMPLETE).is_file():
+    if is_complete(path, quantization):
         return path
     with locked(root, model_id):
         return _fetch(root, kind, model_id, quantization, online=False)
+
+
+def explain(e: Exception) -> str:
+    """One line about a failed download, for the user."""
+    from huggingface_hub.errors import LocalEntryNotFoundError, RepositoryNotFoundError
+
+    if isinstance(e, RepositoryNotFoundError):
+        return "no such model on Hugging Face"
+    if isinstance(e.__cause__, LocalEntryNotFoundError):  # the hub could not be reached
+        return "Hugging Face is unreachable, check the connection"
+    return (str(e) or e.__class__.__name__).splitlines()[0][:300]
 
 
 def download(root: Path, model_id: str, quantization: str | None) -> None:
@@ -203,7 +221,7 @@ def download(root: Path, model_id: str, quantization: str | None) -> None:
         try:
             _fetch(root, "asr", model_id, quantization, online=True)
         except Exception as e:
-            error.write_text(f"{e.__class__.__name__}: {e}".splitlines()[0][:500], encoding="utf-8")
+            error.write_text(explain(e), encoding="utf-8")
             raise
     # Small (2 MB) and shared by all models: splits long recordings on pauses
     try:
@@ -241,7 +259,7 @@ def main() -> int:
         entries = catalog()
         if args.id and all(m["id"] != args.id for m in entries):
             entries.append({"id": args.id, "name": args.id})
-        print(json.dumps([model_status(root, m) for m in entries], ensure_ascii=False))
+        print(json.dumps([model_status(root, m, args.quantization or None) for m in entries], ensure_ascii=False))
         return 0
 
     if not args.id:
