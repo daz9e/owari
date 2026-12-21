@@ -7,7 +7,7 @@ import qs.modules.common
 
 /**
  * Voice dictation capsule. Panel-family independent, loaded from shell.qml.
- * IPC: qs -c ii ipc call dictation toggle|start|stop
+ * IPC: qs -c ii ipc call dictation toggle|start|stop|cancel
  */
 Scope {
     id: root
@@ -17,8 +17,8 @@ Scope {
 
     Connections {
         target: Dictation
-        function onRecordingChanged() {
-            if (Dictation.recording) {
+        function onActiveChanged() {
+            if (Dictation.active) {
                 capsuleWindow.screen = root.focusedScreen;
                 root.shown = true;
             }
@@ -65,7 +65,7 @@ Scope {
             id: capsule
             anchors.centerIn: parent
             onClosed: root.shown = false
-            onClicked: Dictation.stop()
+            onClicked: Dictation.toggle()
         }
     }
 
@@ -80,6 +80,9 @@ Scope {
         }
         function stop(): void {
             Dictation.stop();
+        }
+        function cancel(): void {
+            Dictation.cancel();
         }
         function cycleAnimation(): string {
             Dictation.cycleAnimation();

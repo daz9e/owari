@@ -13,6 +13,7 @@ Item {
 
     property real level: 0
     property bool active: true
+    property bool processing: false
     property real reveal: 1
 
     readonly property list<var> shapeCycle: [
@@ -81,15 +82,19 @@ Item {
                 target: root
                 function on_TimeChanged() {
                     const wobble = 0.75 + 0.25 * Math.sin(root._time * (1.8 + shape.index * 0.35) + shape.index * 2.1);
-                    const target = root.active ? root.level * wobble : 0;
-                    const k = 1 - Math.exp(-root._dt * (target > shape.local ? root.attack : root.release));
+                    // Processing: a swell rolls left to right through the row
+                    const roll = Math.pow(Math.max(0, Math.sin(root._time * 3.4 - shape.index * 0.8)), 2);
+                    const target = root.active ? root.level * wobble : root.processing ? 0.5 * roll : 0;
+                    const k = 1 - Math.exp(-root._dt * (target > shape.local ? root.attack : root.release) * (root.processing ? 2 : 1));
                     shape.local += (target - shape.local) * k;
                     // Morph on the rising edge of a louder stretch, not every syllable
-                    if (!shape.peaked && shape.local > 0.55 && root._time - shape.lastMorph > root.morphCooldown) {
+                    const threshold = root.processing ? 0.32 : 0.55;
+                    const cooldown = root.processing ? 0.8 : root.morphCooldown;
+                    if (!shape.peaked && shape.local > threshold && root._time - shape.lastMorph > cooldown) {
                         shape.peaked = true;
                         shape.lastMorph = root._time;
                         shape.shapeIndex = (shape.shapeIndex + 1) % root.shapeCycle.length;
-                    } else if (shape.peaked && shape.local < 0.3) {
+                    } else if (shape.peaked && shape.local < threshold * 0.55) {
                         shape.peaked = false;
                     }
                 }

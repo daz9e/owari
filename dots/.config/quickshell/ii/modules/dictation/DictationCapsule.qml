@@ -13,7 +13,15 @@ Item {
     id: root
 
     readonly property alias background: background
-    property bool recording: Dictation.recording
+    // "idle" | "recording" | "transcribing" | "done"
+    property string phase: Dictation.phase
+    readonly property bool shown: phase !== "idle"
+    readonly property bool recording: phase === "recording"
+    readonly property bool transcribing: phase === "transcribing"
+    readonly property bool done: phase === "done"
+    // What the mic button shows; keeps the last non-idle look while closing
+    property string look: "recording"
+    onPhaseChanged: if (phase !== "idle") look = phase
     property real level: Dictation.level
     property int elapsedSeconds: Dictation.elapsedSeconds
     property string animation: Dictation.animation
@@ -39,8 +47,8 @@ Item {
         return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    onRecordingChanged: recording ? open() : close()
-    Component.onCompleted: if (recording) open()
+    onShownChanged: shown ? open() : close()
+    Component.onCompleted: if (shown) open()
 
     function open() {
         closeAnim.stop();
@@ -124,25 +132,70 @@ Item {
             onClicked: root.clicked()
         }
 
-        MaterialShapeWrappedMaterialSymbol {
+        MaterialShape {
             id: micShape
             anchors {
                 left: parent.left
                 leftMargin: root.iconInset
                 verticalCenter: parent.verticalCenter
             }
-            text: "mic"
-            iconSize: Appearance.font.pixelSize.huge
-            shape: root.recording ? MaterialShape.Shape.Cookie7Sided : MaterialShape.Shape.Circle
-            color: root.recording ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-            colSymbol: root.recording ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
-            scale: 1 + 0.12 * root.level
+            implicitSize: 34
+
+            // While transcribing the shape morphs through a few forms in place
+            readonly property list<var> thinkingShapes: [
+                MaterialShape.Shape.SoftBurst,
+                MaterialShape.Shape.Cookie9Sided,
+                MaterialShape.Shape.Pentagon,
+                MaterialShape.Shape.Sunny,
+                MaterialShape.Shape.Cookie4Sided,
+                MaterialShape.Shape.Clover4Leaf,
+            ]
+            property int thinkingIndex: 0
+            Timer {
+                interval: 650
+                repeat: true
+                running: root.transcribing
+                onRunningChanged: if (running) micShape.thinkingIndex = 0
+                onTriggered: micShape.thinkingIndex = (micShape.thinkingIndex + 1) % micShape.thinkingShapes.length
+            }
+
+            shape: root.look === "transcribing" ? thinkingShapes[thinkingIndex] : root.look === "done" ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie7Sided
+            color: root.look === "transcribing" ? Appearance.colors.colTertiary : Appearance.colors.colPrimary
+            scale: root.recording ? 1 + 0.12 * root.level : 1
 
             Behavior on color {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
             Behavior on scale {
                 NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+            }
+
+            MaterialSymbol {
+                id: micSymbol
+                anchors.centerIn: parent
+                iconSize: Appearance.font.pixelSize.huge
+                readonly property string targetIcon: root.look === "transcribing" ? "edit_note" : root.look === "done" ? "check" : "mic"
+                text: "mic"
+                color: root.look === "transcribing" ? Appearance.colors.colOnTertiary : Appearance.colors.colOnPrimary
+                Behavior on color {
+                    animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                }
+                // Shrink out, swap glyph, pop back in
+                onTargetIconChanged: iconSwap.restart()
+                SequentialAnimation {
+                    id: iconSwap
+                    NumberAnimation {
+                        target: micSymbol; property: "scale"; to: 0.4
+                        duration: 110; easing.type: Easing.InQuad
+                    }
+                    ScriptAction { script: micSymbol.text = micSymbol.targetIcon }
+                    NumberAnimation {
+                        target: micSymbol; property: "scale"; to: 1
+                        duration: Appearance.animationCurves.expressiveFastSpatialDuration
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Appearance.animationCurves.expressiveFastSpatial
+                    }
+                }
             }
         }
 
@@ -166,6 +219,7 @@ Item {
             DictationWave {
                 level: root.level
                 active: root.recording
+                processing: root.transcribing
                 reveal: root.reveal
             }
         }
@@ -174,6 +228,7 @@ Item {
             DictationBars {
                 level: root.level
                 active: root.recording
+                processing: root.transcribing
                 reveal: root.reveal
             }
         }
@@ -182,6 +237,7 @@ Item {
             DictationShapes {
                 level: root.level
                 active: root.recording
+                processing: root.transcribing
                 reveal: root.reveal
             }
         }
@@ -193,7 +249,11 @@ Item {
                 leftMargin: 14
                 verticalCenter: parent.verticalCenter
             }
-            opacity: root.reveal
+            property real dim: root.look === "recording" ? 1 : 0.45
+            Behavior on dim {
+                animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+            }
+            opacity: root.reveal * dim
             text: root.formatTime(root.elapsedSeconds)
             color: Appearance.colors.colOnSurfaceVariant
             font {

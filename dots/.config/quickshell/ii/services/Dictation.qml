@@ -7,15 +7,19 @@ import qs.modules.common
 import qs.modules.dictation
 
 /**
- * Voice dictation state.
+ * Voice dictation state machine: idle -> recording -> transcribing -> done -> idle.
  * Audio capture and local transcription are not wired yet: `level` is simulated
- * so the capsule animation can be built and tuned. Replace the fake level with
- * the real microphone RMS (0..1) once recording lands.
+ * and transcription is a fake delay, so the capsule can be built and tuned.
  */
 Singleton {
     id: root
 
-    property bool recording: false
+    // "idle" | "recording" | "transcribing" | "done"
+    property string phase: "idle"
+    readonly property bool recording: phase === "recording"
+    readonly property bool transcribing: phase === "transcribing"
+    readonly property bool active: phase !== "idle"
+
     property real startedAt: 0
     property int elapsedSeconds: 0
     // Smoothed input level, 0..1. Consumers animate from this.
@@ -40,24 +44,42 @@ Singleton {
     }
 
     function start() {
-        if (root.recording)
+        if (root.recording || root.transcribing)
             return;
+        doneTimer.stop();
         root.startedAt = Date.now();
         root.elapsedSeconds = 0;
-        root.recording = true;
+        root.phase = "recording";
     }
 
+    // Stop recording and transcribe what was said
     function stop() {
         if (!root.recording)
             return;
-        root.recording = false;
+        root.phase = "transcribing";
+        fakeTranscription.interval = 1500 + Math.random() * 1500;
+        fakeTranscription.restart();
+    }
+
+    // Drop everything without transcribing
+    function cancel() {
+        fakeTranscription.stop();
+        doneTimer.stop();
+        root.phase = "idle";
     }
 
     function toggle() {
         if (root.recording)
             root.stop();
-        else
+        else if (!root.transcribing)
             root.start();
+    }
+
+    function finishTranscription() {
+        if (!root.transcribing)
+            return;
+        root.phase = "done";
+        doneTimer.restart();
     }
 
     Timer {
@@ -65,6 +87,18 @@ Singleton {
         repeat: true
         running: root.recording
         onTriggered: root.elapsedSeconds = Math.floor((Date.now() - root.startedAt) / 1000)
+    }
+
+    Timer {
+        id: fakeTranscription
+        onTriggered: root.finishTranscription()
+    }
+
+    // Keep the "done" check visible for a moment before the capsule closes
+    Timer {
+        id: doneTimer
+        interval: 750
+        onTriggered: if (root.phase === "done") root.phase = "idle"
     }
 
     FakeVoiceLevel {

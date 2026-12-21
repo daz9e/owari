@@ -11,6 +11,7 @@ Canvas {
 
     property real level: 0
     property bool active: true
+    property bool processing: false
     // 0..1, line is drawn outwards from the center
     property real reveal: 1
     property color color: Appearance.colors.colPrimary
@@ -22,13 +23,17 @@ Canvas {
     property real _phase: 0
     property real _time: 0
     property real _amp: 0
+    property real _proc: 0
+    property real _sweepStart: 0
+    onProcessingChanged: if (processing) _sweepStart = _time
 
     renderStrategy: Canvas.Cooperative
 
     FrameAnimation {
-        running: root.visible && (root.active || root._amp > 0.05)
+        running: root.visible && (root.active || root.processing || root._amp > 0.05)
         onTriggered: {
-            const target = root.active ? 0.12 + 0.88 * root.level : 0;
+            const target = root.active ? 0.12 + 0.88 * root.level : root.processing ? 0.55 : 0;
+            root._proc += ((root.processing ? 1 : 0) - root._proc) * (1 - Math.exp(-frameTime * 6));
             const k = 1 - Math.exp(-frameTime * (target > root._amp ? 16 : 8));
             root._amp += (target - root._amp) * k;
             root._time += frameTime;
@@ -56,7 +61,11 @@ Canvas {
             const u = x / w;
             const envelope = Math.pow(Math.sin(Math.PI * u), 1.4);
             const swell = 0.62 + 0.38 * Math.sin(2 * Math.PI * 1.15 * u - root._time * drift);
-            const y = cy + amp * envelope * swell * Math.sin(2 * Math.PI * x / wavelength - phase);
+            // Processing: a single wave packet travelling left to right
+            const sweep = ((root._time - root._sweepStart) / 1.4) % 1 * 1.3 - 0.15;
+            const packet = Math.exp(-Math.pow((u - sweep) / 0.14, 2)) * envelope;
+            const shape = envelope * swell * (1 - root._proc) + packet * root._proc;
+            const y = cy + amp * shape * Math.sin(2 * Math.PI * x / wavelength - phase);
             if (x === x0)
                 ctx.moveTo(x, y);
             else
