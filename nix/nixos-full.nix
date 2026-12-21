@@ -17,11 +17,13 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enableHomeManager {
-    end4.username = lib.mkDefault "daze";
-    home-manager.useGlobalPkgs = true;
-    home-manager.useUserPackages = true;
-    home-manager.backupFileExtension = lib.mkDefault "end4-backup";
-    home-manager.users.${cfg.username}.imports = [ ./home.nix ];
-  };
+  config = lib.mkMerge [
+    { end4.username = lib.mkDefault "daze"; }
+    (lib.mkIf cfg.enableHomeManager {
+      home-manager.useGlobalPkgs = true;
+      home-manager.useUserPackages = true;
+      home-manager.backupFileExtension = lib.mkDefault "end4-backup";
+      home-manager.users.${cfg.username}.imports = [ ./home.nix ];
+    })
+  ];
 }
