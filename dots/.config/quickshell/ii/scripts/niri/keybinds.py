@@ -2,10 +2,12 @@
 """Extract niri keybinds (with hotkey-overlay-title descriptions) as JSON.
 
 Used by the Quickshell cheatsheet. The niri config does not expose its
-keybinds over IPC, so we parse binds.kdl directly.
+keybinds over IPC, so we parse the config directly: starting from config.kdl
+and following `include` lines in order, so binds overridden in custom.kdl
+(or any other included file) replace the defaults from binds.kdl.
 """
 import json
-import re
+import os
 import sys
 
 
@@ -169,6 +171,25 @@ KEY_ALIASES = {
 }
 
 
+MOD_ALIASES = {
+    "win": "super",
+    "control": "ctrl",
+    "mod5": "iso_level3_shift",
+    "mod3": "iso_level5_shift",
+}
+
+
+def combo_identity(combo):
+    """Normalize a bind combo the way niri compares them (modifier set + key, case-insensitive).
+
+    Mod is kept distinct from Super/Alt: niri treats Mod+L and Super+L as different binds.
+    """
+    parts = [p.strip().lower() for p in combo.split("+")]
+    key = parts[-1]
+    mods = frozenset(MOD_ALIASES.get(m, m) for m in parts[:-1])
+    return (mods, key)
+
+
 def convert_bind(combo, description):
     parts = combo.split("+")
     if len(parts) == 0:
@@ -182,17 +203,8 @@ def convert_bind(combo, description):
     return {"key": key_display, "modmask": modmask, "description": description}
 
 
-def parse_binds(text):
-    clean = strip_comments(text)
-    m = re.search(r"\bbinds\s*\{", clean)
-    if not m:
-        return []
-    open_idx = clean.find("{", m.start())
-    close_idx = find_matching_brace(clean, open_idx)
-    if close_idx == -1:
-        return []
-    body = clean[open_idx + 1:close_idx]
-    binds = []
+def parse_binds_body(body):
+    """Yield (combo, description-or-None) for every bind in a `binds {}` body."""
     i = 0
     n = len(body)
     while i < n:
@@ -201,9 +213,8 @@ def parse_binds(text):
             i += 1
         if i >= n:
             break
-        # read header until top-level '{' or ';' or newline
+        # read header until top-level '{'
         start = i
-        depth = 0
         brace_idx = -1
         while i < n:
             c = body[i]
@@ -226,38 +237,95 @@ def parse_binds(text):
         if end_idx == -1:
             break
         i = end_idx + 1
-        if not header:
+        if not header or header.startswith("/-"):  # KDL slashdash: node is commented out
             continue
         tokens = split_header(header)
-        if len(tokens) < 2:
+        if not tokens:
             continue
-        combo = tokens[0]
         title = None
-        title_found = False
         for tok in tokens[1:]:
             if tok.startswith("hotkey-overlay-title="):
                 title = decode_string(tok.split("=", 1)[1])
-                title_found = True
-        if not title_found:
+        yield tokens[0], title
+
+
+def read_node_header(text, i):
+    """Read a top-level node starting at i. Return (header, block_or_None, next_index)."""
+    n = len(text)
+    start = i
+    while i < n:
+        c = text[i]
+        if c == '"':
+            i = skip_string(text, i)
             continue
-        if title is None or title == "":
+        if c == "{":
+            close = find_matching_brace(text, i)
+            if close == -1:
+                return text[start:i].strip(), text[i + 1:], n
+            return text[start:i].strip(), text[i + 1:close], close + 1
+        if c in "\n;":
+            return text[start:i].strip(), None, i + 1
+        i += 1
+    return text[start:i].strip(), None, n
+
+
+def resolve_include(path, base_dir):
+    if path.startswith("~/"):
+        path = os.path.join(os.path.expanduser("~"), path[2:])
+    return os.path.normpath(os.path.join(base_dir, path))
+
+
+def collect_binds(path, merged, seen):
+    """Walk a niri config file in order, following includes like niri does.
+
+    Binds defined later override earlier binds with the same combo.
+    """
+    # Resolve includes relative to the path as given, not the symlink target:
+    # home-manager links config.kdl into /nix/store while custom.kdl lives next to the link.
+    path = os.path.abspath(path)
+    real = os.path.realpath(path)
+    if real in seen:
+        return
+    seen.add(real)
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        return
+    clean = strip_comments(text)
+    base_dir = os.path.dirname(path)
+    i = 0
+    n = len(clean)
+    while i < n:
+        while i < n and (clean[i].isspace() or clean[i] == ";"):
+            i += 1
+        if i >= n:
+            break
+        header, block, i = read_node_header(clean, i)
+        if not header or header.startswith("/-"):
             continue
-        entry = convert_bind(combo, title)
-        if entry:
-            binds.append(entry)
-    return binds
+        tokens = split_header(header)
+        name = tokens[0]
+        if name == "include":
+            targets = [decode_string(t) for t in tokens[1:] if t.startswith('"')]
+            if targets:
+                collect_binds(resolve_include(targets[-1], base_dir), merged, seen)
+        elif name == "binds" and block is not None:
+            for combo, title in parse_binds_body(block):
+                ident = combo_identity(combo)
+                # Re-assigning keeps the original position, so overrides stay in their category order
+                merged[ident] = convert_bind(combo, title) if title else None
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else None
-    if path:
-        try:
-            text = open(path, encoding="utf-8").read()
-        except OSError:
-            text = ""
-    else:
-        text = sys.stdin.read()
-    print(json.dumps(parse_binds(text), ensure_ascii=False))
+    paths = sys.argv[1:]
+    if not paths:
+        print(json.dumps([]))
+        return
+    merged = {}
+    seen = set()
+    for path in paths:
+        collect_binds(path, merged, seen)
+    print(json.dumps([b for b in merged.values() if b], ensure_ascii=False))
 
 
 if __name__ == "__main__":

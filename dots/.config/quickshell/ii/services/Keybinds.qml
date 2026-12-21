@@ -9,7 +9,8 @@ import Quickshell.Io
 
 /**
  * Provides the niri keybinds to the cheatsheet.
- * Parses the hotkey-overlay-title properties out of ~/.config/niri/binds.kdl.
+ * Parses the hotkey-overlay-title properties out of ~/.config/niri/config.kdl and the files
+ * it includes (binds.kdl, custom.kdl, ...), so user overrides replace the default binds.
  */
 Singleton {
     id: root
@@ -17,7 +18,7 @@ Singleton {
     property var keybindCategories: []
 
     readonly property string scriptPath: Quickshell.shellPath("scripts/niri/keybinds.py")
-    readonly property string bindsPath: FileUtils.trimFileProtocol(`${Directories.config}/niri/binds.kdl`)
+    readonly property string configPath: FileUtils.trimFileProtocol(`${Directories.config}/niri/config.kdl`)
 
     function refresh() {
         if (!getKeybinds.running) {
@@ -37,7 +38,7 @@ Singleton {
 
     Process {
         id: getKeybinds
-        command: ["python3", root.scriptPath, root.bindsPath]
+        command: ["python3", root.scriptPath, root.configPath]
 
         stdout: StdioCollector {
             onStreamFinished: {
