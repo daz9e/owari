@@ -12,7 +12,8 @@ import qs.modules.dictation
  * Voice dictation state machine: idle -> recording -> transcribing -> done -> idle.
  * Recording captures the default microphone to a 16 kHz mono WAV via
  * scripts/dictation/record.py, which also streams the live input level.
- * Transcription is still a fake delay until the local model lands.
+ * Transcription runs `dictation.transcribeCommand <wav>` (GigaAM v4 by default),
+ * then the text is typed into the focused window (wtype) or copied.
  */
 Singleton {
     id: root
@@ -35,6 +36,7 @@ Singleton {
     // Last finished recording, input for transcription
     property string lastRecording: ""
     property real lastDuration: 0
+    property string lastText: ""
 
     // Capsule animation: "wave" | "bars" | "shapes". `animationOverride` is runtime-only (IPC).
     readonly property list<string> animations: ["wave", "bars", "shapes"]
@@ -63,6 +65,7 @@ Singleton {
         root.micLevel = 0;
         root._rawLevel = 0;
         root.lastRecording = "";
+        root.lastText = "";
         recorder.cancelled = false;
         recorder.running = true;
         root.phase = "recording";
@@ -80,7 +83,8 @@ Singleton {
     function cancel() {
         recorder.cancelled = true;
         recorder.finish();
-        fakeTranscription.stop();
+        transcriber.cancelled = true;
+        transcriber.running = false;
         doneTimer.stop();
         root.phase = "idle";
     }
@@ -93,9 +97,19 @@ Singleton {
     }
 
     function transcribe(path) {
-        // TODO: local model. For now pretend it takes a moment.
-        fakeTranscription.interval = 1500 + Math.random() * 1500;
-        fakeTranscription.restart();
+        transcriber.cancelled = false;
+        transcriber.audioPath = path;
+        transcriber.running = true;
+    }
+
+    function deliver(text) {
+        root.lastText = text;
+        if (Config.options.dictation.output === "clipboard") {
+            Quickshell.execDetached(["wl-copy", "--", text]);
+        } else {
+            // Type into the focused window; keep a copy in the clipboard if typing fails
+            Quickshell.execDetached(["bash", "-c", 'printf %s "$1" | wtype - || printf %s "$1" | wl-copy', "_", text]);
+        }
     }
 
     function finishTranscription() {
@@ -108,7 +122,8 @@ Singleton {
     function fail(message) {
         recorder.cancelled = true;
         recorder.finish();
-        fakeTranscription.stop();
+        transcriber.cancelled = true;
+        transcriber.running = false;
         root.phase = "idle";
         Quickshell.execDetached(["notify-send", "-a", "Shell", Translation.tr("Voice dictation"), message]);
     }
@@ -174,9 +189,34 @@ Singleton {
         onTriggered: root.elapsedSeconds = Math.floor((Date.now() - root.startedAt) / 1000)
     }
 
-    Timer {
-        id: fakeTranscription
-        onTriggered: root.finishTranscription()
+    Process {
+        id: transcriber
+        property bool cancelled: false
+        property string audioPath: ""
+
+        command: ["bash", "-c", `${Config.options.dictation.transcribeCommand} "$1"`, "_", audioPath]
+        stdout: StdioCollector {
+            id: transcriberOutput
+        }
+        stderr: StdioCollector {
+            id: transcriberErrors
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (transcriber.cancelled || !root.transcribing)
+                return;
+            if (exitCode !== 0) {
+                console.warn("[Dictation] transcription failed:", transcriberErrors.text);
+                root.fail(Translation.tr("Transcription failed"));
+                return;
+            }
+            const text = transcriberOutput.text.trim().replace(/\s+/g, " ");
+            if (text.length === 0) {
+                root.fail(Translation.tr("No speech recognized"));
+                return;
+            }
+            root.deliver(text);
+            root.finishTranscription();
+        }
     }
 
     // Keep the "done" check visible for a moment before the capsule closes
