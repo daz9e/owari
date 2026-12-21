@@ -6,10 +6,10 @@ import Quickshell.Io
 
 QuickToggleButton {
     id: nightLightButton
-    toggled: Hyprsunset.temperatureActive
+    toggled: NightLight.temperatureActive
     buttonIcon: Config.options.light.night.automatic ? "night_sight_auto" : "bedtime"
     onClicked: {
-        Hyprsunset.toggleTemperature()
+        NightLight.toggleTemperature()
     }
 
     altAction: () => {
@@ -17,7 +17,7 @@ QuickToggleButton {
     }
 
     Component.onCompleted: {
-        Hyprsunset.fetchState()
+        NightLight.fetchState()
     }
     
     StyledToolTip {

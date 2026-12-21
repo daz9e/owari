@@ -10,8 +10,6 @@ import Qt.labs.synchronizer
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 PanelWindow {
     id: root
     visible: false
@@ -54,21 +52,21 @@ PanelWindow {
     property bool contentRegionOpacity: Config.options.regionSelector.targetRegions.contentRegionOpacity
 
     // Vars for indicators
-    readonly property var windows: [...HyprlandData.windowList].sort((a, b) => {
+    readonly property var windows: [...Compositor.windows].sort((a, b) => {
         // Sort floating=true windows before others
         if (a.floating === b.floating) return 0;
         return a.floating ? -1 : 1;
     })
-    readonly property var layers: HyprlandData.layers
+    readonly property var layers: Compositor.layers
     readonly property real falsePositivePreventionRatio: 0.5
 
     // Screen & interaction vars
-    readonly property HyprlandMonitor hyprlandMonitor: Hyprland.monitorFor(screen)
+    readonly property var hyprlandMonitor: Compositor.monitorFor(screen)
     readonly property real monitorScale: hyprlandMonitor.scale
     readonly property real monitorOffsetX: hyprlandMonitor.x
     readonly property real monitorOffsetY: hyprlandMonitor.y
     property int activeWorkspaceId: hyprlandMonitor.activeWorkspace?.id ?? 0
-    property string screenshotPath: `${root.screenshotDir}/image-${screen.name}`
+    property string screenshotPath: `${root.screenshotDir}/image-${screen.name}.png`
     property real dragStartX: 0
     property real dragStartY: 0
     property real draggingX: 0
@@ -91,28 +89,7 @@ PanelWindow {
             title: window.title,
         }
     })
-    readonly property list<var> layerRegions: {
-        const layersOfThisMonitor = root.layers[root.hyprlandMonitor.name]
-        const topLayers = layersOfThisMonitor?.levels["2"]
-        if (!topLayers) return [];
-        const nonBarTopLayers = topLayers
-            .filter(layer => !(layer.namespace.includes(":bar") || layer.namespace.includes(":verticalBar") || layer.namespace.includes(":dock")))
-            .map(layer => {
-            return {
-                at: [layer.x, layer.y],
-                size: [layer.w, layer.h],
-                namespace: layer.namespace,
-            }
-        })
-        const offsetAdjustedLayers = nonBarTopLayers.map(layer => {
-            return {
-                at: [layer.at[0] - root.monitorOffsetX, layer.at[1] - root.monitorOffsetY],
-                size: layer.size,
-                namespace: layer.namespace,
-            }
-        });
-        return offsetAdjustedLayers;
-    }
+    readonly property list<var> layerRegions: []
 
     // Config
     property bool isCircleSelection: (root.selectionMode === RegionSelection.SelectionMode.Circle)
@@ -305,10 +282,10 @@ PanelWindow {
         }
     }
 
-    ScreencopyView { // For freezing
+    Item { // Frozen screenshot (grim output) instead of ScreencopyView,
+           // which is not reliable under niri / nested compositors.
+        id: frozenScreenshot
         anchors.fill: parent
-        live: false
-        captureSource: root.screen
         visible: root.phase === RegionSelection.Phase.Select
 
         focus: root.visible
@@ -317,6 +294,19 @@ PanelWindow {
                 root.dismiss();
             }
         }
+
+        Image {
+            anchors.fill: parent
+            source: root.visible ? ("file://" + root.screenshotPath) : ""
+            cache: false
+            asynchronous: false
+            smooth: false
+            fillMode: Image.PreserveAspectCrop
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible) frozenScreenshot.forceActiveFocus();
     }
 
     MouseArea {

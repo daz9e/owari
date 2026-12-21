@@ -6,7 +6,6 @@ import Qt.labs.synchronizer
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
@@ -58,9 +57,9 @@ PanelWindow {
     }
 
     // Hyprland stuff
-    readonly property HyprlandMonitor hyprlandMonitor: Hyprland.monitorFor(screen)
+    readonly property var hyprlandMonitor: Compositor.monitorFor(screen)
     readonly property real monitorScale: hyprlandMonitor.scale
-    readonly property var windows: [...HyprlandData.windowList].sort((a, b) => {
+    readonly property var windows: [...Compositor.windows].sort((a, b) => {
         // Sort floating=true windows before others
         if (a.floating === b.floating)
             return 0;
@@ -68,7 +67,7 @@ PanelWindow {
     })
 
     property string screenshotDir: Directories.screenshotTemp
-    property string screenshotPath: `${root.screenshotDir}/image-${screen.name}`
+    property string screenshotPath: `${root.screenshotDir}/image-${screen.name}.png`
     TempScreenshotProcess {
         id: screenshotProc
         running: true
@@ -84,6 +83,7 @@ PanelWindow {
         if (!preparationDone)
             return;
         root.visible = true;
+        screencopyView.forceActiveFocus();
     }
 
     function getScreenshotAction() {
@@ -116,11 +116,9 @@ PanelWindow {
         id: snipProc
     }
 
-    ScreencopyView {
+    Item {
         id: screencopyView
         anchors.fill: parent
-        live: false
-        captureSource: root.screen
 
         focus: root.visible
         Keys.onPressed: event => { // Esc to close
@@ -135,6 +133,15 @@ PanelWindow {
             }
         }
 
+        Image {
+            anchors.fill: parent
+            source: root.preparationDone ? ("file://" + root.screenshotPath) : ""
+            cache: false
+            asynchronous: false
+            smooth: false
+            fillMode: Image.PreserveAspectCrop
+        }
+
         DragManager {
             id: dragArea
             anchors.fill: parent
@@ -144,7 +151,7 @@ PanelWindow {
 
             property bool isWindowSelection: root.selectionMode === WRegionSelectionPanel.SelectionMode.Window
             property var hoveredWindow: root.windows.find(w => {
-                const inCurrentWorkspace = w.workspace.id === HyprlandData.activeWorkspace.id;
+                const inCurrentWorkspace = w.workspace.id === Compositor.activeWorkspace.id;
                 const withinXRange = w.at[0] <= dragArea.mouseX && dragArea.mouseX <= w.at[0] + w.size[0];
                 const withinYRange = w.at[1] <= dragArea.mouseY && dragArea.mouseY <= w.at[1] + w.size[1];
                 return inCurrentWorkspace && withinXRange && withinYRange;
@@ -338,7 +345,7 @@ PanelWindow {
         WToolbarIconButton {
             icon.name: "eyedropper"
             onClicked: {
-                Quickshell.execDetached(["bash", "-c", "sleep 0.2; hyprpicker -a"]);
+                Quickshell.execDetached(["bash", "-c", "sleep 0.2; niri msg --json pick-color | jq -r '.rgb | \"#\\(.[0]*255|floor)\\(.[1]*255|floor)\\(.[2]*255|floor)\"' | xargs -I{} sh -c 'printf \"%s\" {} | wl-copy'"]);
                 root.closed();
             }
             WToolTip {

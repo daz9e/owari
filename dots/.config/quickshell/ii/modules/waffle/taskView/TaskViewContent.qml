@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.modules.common
@@ -60,9 +59,8 @@ Rectangle {
     property real maxWindowWidth: 738
     property real padding: 52
     property real spacing: 25
-    readonly property list<var> toplevels: ToplevelManager.toplevels.values.filter(t => {
-        const client = HyprlandData.clientForToplevel(t);
-        return client && client.workspace.id === HyprlandData.activeWorkspace?.id;
+    readonly property list<var> toplevels: Compositor.windows.filter(win => {
+        return win.workspace.id === Compositor.activeWorkspace?.id;
     })
     readonly property list<var> arrangedToplevels: {
         const maxRowWidth = width - padding * 2;
@@ -76,12 +74,11 @@ Rectangle {
             var j = i;
 
             while (j < count) {
-                const toplevel = toplevels[j];
-                const client = HyprlandData.clientForToplevel(toplevel);
+                const client = toplevels[j];
                 const scaledSize = WindowLayout.scaleWindow(client, maxWindowWidth, maxWindowHeight);
 
                 if (rowWidth + scaledSize.width <= maxRowWidth || row.length === 0) {
-                    row.push(toplevel);
+                    row.push(client);
                     rowWidth += scaledSize.width;
                     j++;
                 } else {
@@ -149,14 +146,12 @@ Rectangle {
                         opacity: openAnim.running ? root.openProgress : 1
 
                         property int mappedX: {
-                            // print("AAAWAWAAWAWWA: ", -(clientRow.x + clientGridArea.x + root.padding));
                             var rootPosToThis = -(clientRow.x + clientGridArea.x + root.padding);
-                            return rootPosToThis + hyprlandClient.at[0];
+                            return rootPosToThis + (windowItem.windowData?.at?.[0] ?? 0);
                         }
                         property int mappedY: {
-                            // print("AAAWAWAAWAWWA YYYY YUIUSDFOIU: ", clientRow.y + windowListView.y + root.padding + windowItem.titleBarImplicitHeight)
                             var rootPosToThis = -(clientRow.y + windowListView.y + root.padding + windowItem.titleBarImplicitHeight);
-                            return rootPosToThis + hyprlandClient.at[1];
+                            return rootPosToThis + (windowItem.windowData?.at?.[1] ?? 0);
                         }
                         property int openedX: 0
                         property int openedY: 0
@@ -185,8 +180,8 @@ Rectangle {
                                     root.draggingWindow = true;
                                 } else {
                                     root.draggingWindow = false;
-                                    if (root.hoveredWorkspace !== null && root.hoveredWorkspace.workspace !== windowItem.hyprlandClient.workspace.id) {
-                                        Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${root.hoveredWorkspace.workspace}, follow = false, window = "address:${windowItem.hyprlandClient.address}" })`)
+                                    if (root.hoveredWorkspace !== null && root.hoveredWorkspace.workspace !== windowItem.windowData.workspace.id) {
+                                        Compositor.moveWindowToWorkspace(windowItem.windowData.id, root.hoveredWorkspace.workspace, false)
                                     } else {
                                         windowItem.openedX = 0;
                                         windowItem.openedY = 0;
@@ -198,7 +193,7 @@ Rectangle {
                         Layout.alignment: Qt.AlignTop
                         maxHeight: root.maxWindowHeight
                         maxWidth: root.maxWindowWidth
-                        toplevel: clientGridArea.modelData
+                        windowData: clientGridArea.modelData
                     }
                 }
             }
@@ -254,11 +249,11 @@ Rectangle {
                 spacing: 4
 
                 function reposition() {
-                    positionViewAtIndex(HyprlandData.activeWorkspace.id - 1, ListView.Contain);
+                    positionViewAtIndex(Compositor.activeWorkspace.id - 1, ListView.Contain);
                 }
 
                 Connections {
-                    target: HyprlandData
+                    target: Compositor
                     function onActiveWorkspaceChanged() {
                         workspaceListView.reposition();
                     }
@@ -266,8 +261,8 @@ Rectangle {
                 model: IndexModel {
                     id: workspaceIndexModel
                     count: {
-                        const maxWorkspaceId = Math.max.apply(null, HyprlandData.workspaces.map(ws => ws.id));
-                        return Math.max(maxWorkspaceId, 1) + 1;
+                        const maxWorkspaceId = Math.max.apply(null, Compositor.workspaces.map(ws => ws.id));
+                        return Math.max(maxWorkspaceId, 10);
                     }
                 }
                 delegate: TaskViewWorkspace {
@@ -292,7 +287,7 @@ Rectangle {
                     onClicked: {
                         GlobalStates.overviewOpen = false;
                         root.closed(); // Close immediately to avoid weird animations
-                        Hyprland.dispatch(`hl.dsp.focus({workspace = ${workspaceItem.workspace}})`);
+                        Compositor.focusWorkspace(workspaceItem.workspace);
                     }
                 }
             }

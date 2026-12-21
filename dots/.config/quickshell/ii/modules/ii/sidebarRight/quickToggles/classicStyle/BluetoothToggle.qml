@@ -7,8 +7,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
-import Quickshell.Hyprland
-
 QuickToggleButton {
     id: root
     visible: BluetoothStatus.available

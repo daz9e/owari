@@ -4,12 +4,12 @@ import QtQuick
 import qs.modules.common
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 
 /**
- * Simple hyprsunset service with automatic mode.
- * In theory we don't need this because hyprsunset has a config file, but it somehow doesn't work.
- * It should also be possible to control it via hyprctl, but it doesn't work consistently either so we're just killing and launching.
+ * Night light / gamma control for niri.
+ *
+ * Uses gammastep (wlr-gamma-control) in one-shot mode instead of hyprsunset,
+ * which is Hyprland-specific.
  */
 Singleton {
     id: root
@@ -17,15 +17,18 @@ Singleton {
 
     readonly property real gammaLowerLimit: 25
 
-    property string from: Config.options?.light?.night?.from ?? "19:00" 
+    property string from: Config.options?.light?.night?.from ?? "19:00"
     property string to: Config.options?.light?.night?.to ?? "06:30"
     property bool automatic: Config.options?.light?.night?.automatic && (Config?.ready ?? true)
     property int colorTemperature: Config.options?.light?.night?.colorTemperature ?? 5000
-    property int defaultColorTemperature: 6000
+    property int defaultColorTemperature: 6500
     property int gamma: 100
     property bool shouldBeOn
     property bool firstEvaluation: true
     property bool temperatureActive: false
+    property var manualActive
+    property int manualActiveHour
+    property int manualActiveMinute
 
     property int fromHour: Number(from.split(":")[0])
     property int fromMinute: Number(from.split(":")[1])
@@ -34,10 +37,6 @@ Singleton {
 
     property int clockHour: DateTime.clock.hours
     property int clockMinute: DateTime.clock.minutes
-
-    property var manualActive
-    property int manualActiveHour
-    property int manualActiveMinute
 
     onClockMinuteChanged: reEvaluate()
     onAutomaticChanged: {
@@ -50,7 +49,6 @@ Singleton {
         if (from < to) {
             return (t >= from && t <= to);
         } else {
-            // Wrapped around midnight
             return (t >= from || t <= to);
         }
     }
@@ -73,7 +71,6 @@ Singleton {
 
     onShouldBeOnChanged: ensureState()
     function ensureState() {
-        // console.log("[Hyprsunset] Ensuring state:", root.shouldBeOn, "Automatic mode:", root.automatic);
         if (!root.automatic || root.manualActive !== undefined)
             return;
         if (root.shouldBeOn) {
@@ -83,67 +80,41 @@ Singleton {
         }
     }
 
-    function startHyprsunset() {
-        Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
-    }
-
     function load() {
-        root.startHyprsunset();
         root.ensureState();
     }
 
-    Timer {
-        id: updateHyprsunset
-        interval: 100
-        repeat: false
-        onTriggered: {
-            root.ensureState();
-            root.setGamma(root.gamma);
+    function applyGamma() {
+        const temp = root.temperatureActive ? root.colorTemperature : root.defaultColorTemperature;
+        const brightness = Math.max(0.25, Math.min(1.0, root.gamma / 100));
+        if (!root.temperatureActive && root.gamma >= 100) {
+            Quickshell.execDetached(["gammastep", "-x"]);
+            return;
         }
+        Quickshell.execDetached([
+            "gammastep", "-o", "-O", String(temp),
+            "-b", `${brightness}:${brightness}`
+        ]);
     }
 
     function enableTemperature() {
         root.temperatureActive = true;
-
-        // console.log("[Hyprsunset] Enabling");
-        root.startHyprsunset();
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
+        root.applyGamma();
     }
 
     function disableTemperature() {
         root.temperatureActive = false;
-        // console.log("[Hyprsunset] Disabling");
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.defaultColorTemperature}`]);
+        root.applyGamma();
     }
 
     function setGamma(gamma) {
         root.gamma = Math.max(root.gammaLowerLimit, Math.min(100, gamma));
-
         root.gammaChangeAttempt();
-
-        root.startHyprsunset();
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset gamma ${root.gamma}`]);
+        root.applyGamma();
     }
 
     function fetchState() {
-        fetchProc.running = true;
-    }
-
-    Process {
-        id: fetchProc
-        running: true
-        command: ["bash", "-c", "hyprctl hyprsunset temperature"]
-        stdout: StdioCollector {
-            id: stateCollector
-            onStreamFinished: {
-                const output = stateCollector.text.trim();
-                if (output.length == 0 || output.startsWith("Couldn't"))
-                    root.temperatureActive = false;
-                else
-                    root.temperatureActive = (output != root.defaultColorTemperature); // 6000 is the default when off
-                // console.log("[Hyprsunset] Fetched state:", output, "->", root.temperatureActive);
-            }
-        }
+        // State is tracked by this service; no hyprctl query needed.
     }
 
     function toggleTemperature(active = undefined) {
@@ -161,12 +132,12 @@ Singleton {
         }
     }
 
-    // Change temp
     Connections {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
-            if (!root.temperatureActive) return;
-            Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
+            if (!root.temperatureActive)
+                return;
+            root.applyGamma();
         }
     }
 }

@@ -9,8 +9,6 @@ import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope { // Scope
     id: root
     property var tabButtonList: [
@@ -45,6 +43,7 @@ Scope { // Scope
             exclusiveZone: 0
             implicitWidth: cheatsheetBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: cheatsheetBackground.height + Appearance.sizes.elevationMargin * 2
+            BackgroundEffect.blurRegion: Region { item: cheatsheetBackground }
             WlrLayershell.namespace: "quickshell:cheatsheet"
             // Setting this value makes it take its sweet time to open
             // WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
@@ -194,30 +193,4 @@ Scope { // Scope
         }
     }
 
-    GlobalShortcut {
-        name: "cheatsheetToggle"
-        description: "Toggles cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = !cheatsheetLoader.active;
-        }
-    }
-
-    GlobalShortcut {
-        name: "cheatsheetOpen"
-        description: "Opens cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "cheatsheetClose"
-        description: "Closes cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = false;
-        }
-    }
 }

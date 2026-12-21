@@ -10,8 +10,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
     property bool visible: false
@@ -207,28 +205,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "mediaControlsToggle"
-        description: "Toggles media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = !GlobalStates.mediaControlsOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "mediaControlsOpen"
-        description: "Opens media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = true;
-        }
-    }
-    GlobalShortcut {
-        name: "mediaControlsClose"
-        description: "Closes media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = false;
-        }
-    }
 }

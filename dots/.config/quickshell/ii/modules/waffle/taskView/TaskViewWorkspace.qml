@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.modules.common
@@ -18,7 +17,7 @@ WMouseAreaButton {
     property bool newWorkspace: false
     property bool droppable: false
 
-    readonly property bool isActiveWorkspace: HyprlandData.activeWorkspace?.id === root.workspace
+    readonly property bool isActiveWorkspace: Compositor.activeWorkspace?.id === root.workspace
     readonly property real screenWidth: QsWindow.window?.width ?? 0
     readonly property real screenHeight: QsWindow.window?.height ?? 0
     readonly property real screenAspectRatio: screenWidth / screenHeight
@@ -90,17 +89,28 @@ WMouseAreaButton {
 
                     Repeater {
                         model: ScriptModel {
-                            values: HyprlandData.toplevelsForWorkspace(root.workspace)
+                            values: Compositor.windows.filter(w => w.workspace.id === root.workspace)
                         }
-                        delegate: ScreencopyView {
+                        delegate: Item {
                             required property var modelData
-                            readonly property var hyprlandWindowData: HyprlandData.windowByAddress[`0x${modelData.HyprlandToplevel?.address}`]
-                            captureSource: modelData
-                            live: true
-                            width: hyprlandWindowData?.size[0] * root.windowScale
-                            height: hyprlandWindowData?.size[1] * root.windowScale
-                            x: hyprlandWindowData?.at[0] * root.windowScale
-                            y: hyprlandWindowData?.at[1] * root.windowScale
+                            readonly property var windowData: modelData
+                            width: root.windowScale * Math.max(windowData.size[0] ?? 300, 80)
+                            height: root.windowScale * Math.max(windowData.size[1] ?? 200, 60)
+                            x: Math.max((windowData.localAt?.[0] ?? 0) * root.windowScale, 0)
+                            y: Math.max((windowData.localAt?.[1] ?? 0) * root.windowScale, 0)
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Looks.radius.small
+                                color: ColorUtils.transparentize(Looks.colors.bg2, 0.25)
+                                border.width: 1
+                                border.color: Looks.colors.bg2Border
+                            }
+                            WAppIcon {
+                                anchors.centerIn: parent
+                                implicitSize: Math.min(parent.width, parent.height) * 0.6
+                                iconName: AppSearch.guessIcon(windowData.class)
+                                tryCustomIcon: false
+                            }
                         }
                     }
                 }

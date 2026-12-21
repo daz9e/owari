@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import qs
 import qs.services
@@ -59,6 +58,7 @@ Scope {
                 exclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? 0 :
                     Appearance.sizes.baseVerticalBarWidth + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
                 WlrLayershell.namespace: "quickshell:verticalBar"
+                BackgroundEffect.blurRegion: Region { item: barContent }
                 // WlrLayershell.layer: WlrLayer.Overlay // TODO enable this when bar can hide when fullscreen
                 implicitWidth: Appearance.sizes.verticalBarWidth + Appearance.rounding.screenRounding
                 mask: Region {
@@ -225,30 +225,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "barToggle"
-        description: "Toggles bar on press"
-
-        onPressed: {
-            GlobalStates.barOpen = !GlobalStates.barOpen;
-        }
-    }
-
-    GlobalShortcut {
-        name: "barOpen"
-        description: "Opens bar on press"
-
-        onPressed: {
-            GlobalStates.barOpen = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "barClose"
-        description: "Closes bar on press"
-
-        onPressed: {
-            GlobalStates.barOpen = false;
-        }
-    }
 }

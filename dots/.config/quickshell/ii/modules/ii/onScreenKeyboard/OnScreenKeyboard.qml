@@ -8,8 +8,6 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope { // Scope
     id: root
     property bool pinned: Config.options?.osk.pinnedOnStartup ?? false
@@ -48,6 +46,7 @@ Scope { // Scope
             implicitWidth: oskBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: oskBackground.height + Appearance.sizes.elevationMargin * 2
             WlrLayershell.namespace: "quickshell:osk"
+            BackgroundEffect.blurRegion: Region { item: oskBackground }
             WlrLayershell.layer: WlrLayer.Overlay
             // Hyprland 0.49: Focus is always exclusive and setting this breaks mouse focus grab
             // WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -140,33 +139,6 @@ Scope { // Scope
 
         function open(): void {
             GlobalStates.oskOpen = true
-        }
-    }
-
-    GlobalShortcut {
-        name: "oskToggle"
-        description: "Toggles on screen keyboard on press"
-
-        onPressed: {
-            GlobalStates.oskOpen = !GlobalStates.oskOpen;
-        }
-    }
-
-    GlobalShortcut {
-        name: "oskOpen"
-        description: "Opens on screen keyboard on press"
-
-        onPressed: {
-            GlobalStates.oskOpen = true
-        }
-    }
-
-    GlobalShortcut {
-        name: "oskClose"
-        description: "Closes on screen keyboard on press"
-
-        onPressed: {
-            GlobalStates.oskOpen = false
         }
     }
 

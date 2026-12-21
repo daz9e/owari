@@ -6,16 +6,15 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: notificationPopup
 
     PanelWindow {
         id: root
         visible: (Notifications.popupList.length > 0) && !GlobalStates.screenLocked
-        screen: Quickshell.screens.find(s => Config.options.notifications.forceMonitor.enable ? s.name === Config.options.notifications.forceMonitor.name : s.name === Hyprland.focusedMonitor?.name) ?? null
+        screen: Quickshell.screens.find(s => (Config.ready && Config.options.notifications.forceMonitor.enable) ? s.name === Config.options.notifications.forceMonitor.name : s.name === Compositor.focusedMonitor?.name) ?? null
 
+        BackgroundEffect.blurRegion: Region { item: listview.contentItem }
         WlrLayershell.namespace: "quickshell:notificationPopup"
         WlrLayershell.layer: WlrLayer.Overlay
         exclusiveZone: 0

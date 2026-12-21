@@ -14,8 +14,6 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
-
 ShellRoot {
     id: root
 
@@ -24,7 +22,7 @@ ShellRoot {
 
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme()
-        Hyprsunset.load()
+        NightLight.load()
         FirstRunExperience.load()
         ConflictKiller.load()
         Cliphist.refresh()
@@ -67,11 +65,4 @@ ShellRoot {
         }
     }
 
-    GlobalShortcut {
-        name: "panelFamilyCycle"
-        description: "Cycles panel family"
-
-        onPressed: root.cyclePanelFamily()
-    }
 }
-

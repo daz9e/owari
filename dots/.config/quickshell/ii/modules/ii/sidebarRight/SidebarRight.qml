@@ -5,8 +5,6 @@ import QtQuick
 import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
     property int sidebarWidth: Appearance.sizes.sidebarWidth
@@ -21,6 +19,7 @@ Scope {
 
         exclusiveZone: 0
         implicitWidth: sidebarWidth
+        BackgroundEffect.blurRegion: Region { item: sidebarContentLoader }
         WlrLayershell.namespace: "quickshell:sidebarRight"
         WlrLayershell.keyboardFocus: GlobalStates.sidebarRightOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
@@ -83,28 +82,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarRightToggle"
-        description: "Toggles right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "sidebarRightOpen"
-        description: "Opens right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = true;
-        }
-    }
-    GlobalShortcut {
-        name: "sidebarRightClose"
-        description: "Closes right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = false;
-        }
-    }
 }

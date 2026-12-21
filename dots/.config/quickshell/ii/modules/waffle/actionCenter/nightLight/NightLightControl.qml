@@ -87,9 +87,9 @@ Item {
             name: Translation.tr("Enable now")
             description: Translation.tr("More comfortable viewing at night")
             iconName: WIcons.nightLightIcon
-            checked: Hyprsunset.temperatureActive
+            checked: NightLight.temperatureActive
             onCheckedChanged: {
-                Hyprsunset.toggleTemperature(checked);
+                NightLight.toggleTemperature(checked);
             }
         }
 

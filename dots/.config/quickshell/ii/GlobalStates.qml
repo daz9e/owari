@@ -2,7 +2,6 @@ import qs.modules.common
 import qs.services
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 pragma Singleton
 pragma ComponentBehavior: Bound
@@ -38,15 +37,4 @@ Singleton {
         }
     }
 
-    GlobalShortcut {
-        name: "workspaceNumber"
-        description: "Hold to show workspace numbers, release to show icons"
-
-        onPressed: {
-            root.superDown = true
-        }
-        onReleased: {
-            root.superDown = false
-        }
-    }
 }

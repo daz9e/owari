@@ -8,8 +8,6 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
 
@@ -19,10 +17,11 @@ Scope {
 
         sourceComponent: PanelWindow {
             id: panelWindow
-            readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
-            property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
+            readonly property var monitor: Compositor.monitorFor(panelWindow.screen)
+            property bool monitorIsFocused: (Compositor.focusedMonitor?.id == monitor?.id)
 
             exclusionMode: ExclusionMode.Ignore
+            BackgroundEffect.blurRegion: Region { item: content }
             WlrLayershell.namespace: "quickshell:wallpaperSelector"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
@@ -82,19 +81,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "wallpaperSelectorToggle"
-        description: "Toggle wallpaper selector"
-        onPressed: {
-            root.toggleWallpaperSelector();
-        }
-    }
-
-    GlobalShortcut {
-        name: "wallpaperSelectorRandom"
-        description: "Select random wallpaper in current folder"
-        onPressed: {
-            Wallpapers.randomFromCurrentFolder();
-        }
-    }
 }

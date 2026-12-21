@@ -9,11 +9,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
-    property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === Compositor.focusedMonitor?.name)
 
     Loader {
         id: sessionLoader
@@ -42,6 +40,7 @@ Scope {
             }
 
             exclusionMode: ExclusionMode.Ignore
+            BackgroundEffect.blurRegion: Region { x: 0; y: 0; width: sessionRoot.width; height: sessionRoot.height }
             WlrLayershell.namespace: "quickshell:session"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -309,30 +308,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sessionToggle"
-        description: "Toggles session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sessionOpen"
-        description: "Opens session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sessionClose"
-        description: "Closes session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = false;
-        }
-    }
 }

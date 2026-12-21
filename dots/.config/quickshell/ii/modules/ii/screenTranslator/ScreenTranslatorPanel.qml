@@ -33,7 +33,7 @@ PanelWindow {
 
     // Config
     readonly property string screenshotDir: Directories.screenshotTemp
-    readonly property string screenshotPath: `${root.screenshotDir}/image-${screen.name}`
+    readonly property string screenshotPath: `${root.screenshotDir}/image-${screen.name}.png`
 
     // Preparation
     property bool screenshotReady: false
@@ -101,7 +101,7 @@ PanelWindow {
             }
         }
 
-        ScreencopyView { // Freeze screen
+        Image { // Frozen screen captured by grim
             id: screencopy
             width: parent.width
             height: parent.height
@@ -111,8 +111,11 @@ PanelWindow {
             scale: root.scale
             transformOrigin: Item.TopLeft
 
-            live: false
-            captureSource: root.screen
+            source: root.screenshotReady ? ("file://" + root.screenshotPath) : ""
+            cache: false
+            asynchronous: false
+            smooth: false
+            fillMode: Image.PreserveAspectCrop
         }
 
         Loader {

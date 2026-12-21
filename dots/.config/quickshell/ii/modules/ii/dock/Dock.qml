@@ -10,8 +10,6 @@ import Quickshell.Io
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope { // Scope
     id: root
     property bool pinned: Config.options?.dock.pinnedOnStartup ?? false
@@ -38,6 +36,7 @@ Scope { // Scope
             exclusiveZone: root.pinned ? implicitHeight - (Appearance.sizes.hyprlandGapsOut) - (Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut) : 0
 
             implicitWidth: dockBackground.implicitWidth
+            BackgroundEffect.blurRegion: Region { item: dockVisualBackground }
             WlrLayershell.namespace: "quickshell:dock"
             color: "transparent"
 

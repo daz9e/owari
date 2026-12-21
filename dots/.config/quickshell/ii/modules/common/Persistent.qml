@@ -12,12 +12,12 @@ Singleton {
     property string filePath: `${root.fileDir}/${root.fileName}`
 
     property bool ready: false
-    property string previousHyprlandInstanceSignature: ""
-    property bool isNewHyprlandInstance: previousHyprlandInstanceSignature !== states.hyprlandInstanceSignature
+    property string previousNiriInstanceSignature: ""
+    property bool isNewNiriInstance: previousNiriInstanceSignature !== states.niriInstanceSignature
 
     onReadyChanged: {
-        root.previousHyprlandInstanceSignature = root.states.hyprlandInstanceSignature
-        root.states.hyprlandInstanceSignature = Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
+        root.previousNiriInstanceSignature = root.states.niriInstanceSignature
+        root.states.niriInstanceSignature = Quickshell.env("NIRI_SOCKET") || ""
     }
 
     Timer {
@@ -56,7 +56,7 @@ Singleton {
         adapter: JsonAdapter {
             id: persistentStatesJsonAdapter
 
-            property string hyprlandInstanceSignature: ""
+            property string niriInstanceSignature: ""
 
             property JsonObject ai: JsonObject {
                 property string model: "gemini-2.5-flash"

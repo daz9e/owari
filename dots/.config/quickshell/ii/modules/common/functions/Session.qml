@@ -7,8 +7,8 @@ Singleton {
     id: root
 
     function closeAllWindows() {
-        HyprlandData.windowList.map(w => w.pid).forEach(pid => {
-            Quickshell.execDetached(["kill", pid]);
+        Compositor.windows.map(w => w.pid).filter(pid => pid > 0).forEach(pid => {
+            Quickshell.execDetached(["kill", String(pid)]);
         });
     }
 
@@ -17,7 +17,7 @@ Singleton {
     }
 
     function lock() {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        Quickshell.execDetached(["qs", "-c", "ii", "ipc", "call", "lock", "activate"]);
     }
 
     function suspend() {
@@ -26,7 +26,7 @@ Singleton {
 
     function logout() {
         closeAllWindows();
-        Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
+        Quickshell.execDetached(["niri", "msg", "action", "quit", "--skip-confirmation"]);
     }
 
     function launchTaskManager() {

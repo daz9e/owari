@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.modules.common
@@ -16,14 +15,12 @@ import "window-layout.js" as WindowLayout
 WMouseAreaButton {
     id: root
 
-    required property var toplevel
+    required property var windowData
     required property int maxHeight
     required property int maxWidth
 
-    property var hyprlandClient: HyprlandData.clientForToplevel(root.toplevel)
-    property string address: hyprlandClient?.address
-
-    property string iconName: AppSearch.guessIcon(hyprlandClient?.class)
+    property string address: windowData?.address ?? ""
+    property string iconName: AppSearch.guessIcon(windowData?.class)
 
     color: drag.active ? ColorUtils.transparentize(Looks.colors.bg1Base) : (containsMouse ? Looks.colors.bg1Base : Looks.colors.bgPanelFooterBackground)
     borderColor: ColorUtils.transparentize(Looks.colors.bg2Border, drag.active ? 1 : 0)
@@ -31,8 +28,8 @@ WMouseAreaButton {
 
     property real titleBarImplicitHeight: titleBar.implicitHeight
     property bool scaleSize: true
-    property size openedSize: WindowLayout.scaleWindow(hyprlandClient, maxWidth, maxHeight);
-    property size fullSize: Qt.size(hyprlandClient?.size[0] ?? maxWidth, hyprlandClient?.size[1] ?? maxHeight)
+    property size openedSize: WindowLayout.scaleWindow(windowData, maxWidth, maxHeight)
+    property size fullSize: Qt.size(windowData?.size?.[0] ?? maxWidth, windowData?.size?.[1] ?? maxHeight)
     property size size: scaleSize ? openedSize : fullSize
     implicitWidth: Math.max(Math.round(contentItem.implicitWidth), 138)
     implicitHeight: Math.round(contentItem.implicitHeight)
@@ -62,14 +59,14 @@ WMouseAreaButton {
     }
 
     function closeWindow() {
-        Hyprland.dispatch(`hl.dsp.window.close({window = "address:${root.hyprlandClient?.address}"})`)
+        Compositor.closeWindow(root.windowData?.id);
     }
 
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
     onClicked: event => {
         if (event.button === Qt.LeftButton) {
             GlobalStates.overviewOpen = false;
-            Hyprland.dispatch(`hl.dsp.focus({window = "address:${root.hyprlandClient?.address}"})`)
+            Compositor.focusWindow(root.windowData?.id);
             GlobalStates.overviewOpen = false;
         } else if (event.button === Qt.MiddleButton) {
             root.closeWindow();
@@ -104,7 +101,7 @@ WMouseAreaButton {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
-                text: root.hyprlandClient?.title ?? ""
+                text: root.windowData?.title ?? ""
             }
             CloseButton {
                 implicitWidth: 38
@@ -114,12 +111,12 @@ WMouseAreaButton {
             }
         }
 
-        ScreencopyView {
+        // Window card (niri does not offer per-window capture to Quickshell)
+        Rectangle {
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: Math.round(root.size.width)
             implicitHeight: Math.round(root.size.height)
-            constraintSize: Qt.size(Math.round(root.size.width), Math.round(root.size.height))
 
             Behavior on implicitWidth {
                 animation: Looks.transition.enter.createObject(this)
@@ -128,8 +125,15 @@ WMouseAreaButton {
                 animation: Looks.transition.enter.createObject(this)
             }
 
-            captureSource: root.toplevel ?? null
-            live: true
+            color: ColorUtils.transparentize(Looks.colors.bg2, 0.2)
+            radius: Looks.radius.small
+
+            WAppIcon {
+                anchors.centerIn: parent
+                implicitSize: Math.min(parent.width, parent.height) * 0.5
+                iconName: root.iconName
+                tryCustomIcon: false
+            }
         }
     }
 
@@ -138,12 +142,12 @@ WMouseAreaButton {
         downDirection: true
 
         Action {
-            enabled: root.hyprlandClient?.floating
-            property bool isPinned: root.hyprlandClient?.pinned
-            icon.name: isPinned ? "checkmark" : "empty"
-            text: Translation.tr("Show this window on all desktops")
+            icon.name: "empty"
+            text: Translation.tr("Float / Tile")
             onTriggered: {
-                Hyprland.dispatch(`hl.dsp.window.pin({window = "address:${root.hyprlandClient?.address}"})`);
+                // Toggle floating for this specific window by focusing it first.
+                Compositor.focusWindow(root.windowData?.id);
+                Compositor.toggleWindowFloating();
             }
         }
         Action {

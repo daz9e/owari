@@ -12,8 +12,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
-import Quickshell.Hyprland
-
 Scope {
     id: root
 
@@ -78,29 +76,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "regionScreenshot"
-        description: "Takes a screenshot of the selected region"
-        onPressed: root.screenshot()
-    }
-    GlobalShortcut {
-        name: "regionSearch"
-        description: "Searches the selected region"
-        onPressed: root.search()
-    }
-    GlobalShortcut {
-        name: "regionOcr"
-        description: "Recognizes text in the selected region"
-        onPressed: root.ocr()
-    }
-    GlobalShortcut {
-        name: "regionRecord"
-        description: "Records the selected region"
-        onPressed: root.record()
-    }
-    GlobalShortcut {
-        name: "regionRecordWithSound"
-        description: "Records the selected region with sound"
-        onPressed: root.recordWithSound()
-    }
 }

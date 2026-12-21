@@ -7,7 +7,7 @@ Loader {
     id: root
     property bool vertical: false
     property color color: Appearance.colors.colOnSurfaceVariant
-    active: HyprlandXkb.layoutCodes.length > 1
+    active: Xkb.layoutCodes.length > 1
     visible: active
 
     function abbreviateLayoutCode(fullCode) {
@@ -25,7 +25,7 @@ Loader {
             id: layoutCodeText
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            text: abbreviateLayoutCode(HyprlandXkb.currentLayoutCode)
+            text: abbreviateLayoutCode(Xkb.currentLayoutCode)
             font.pixelSize: text.includes("\n") ? Appearance.font.pixelSize.smallie : Appearance.font.pixelSize.small
             color: root.color
             animateChange: true

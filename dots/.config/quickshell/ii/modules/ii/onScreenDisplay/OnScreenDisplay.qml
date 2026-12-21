@@ -8,12 +8,10 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
     property string protectionMessage: ""
-    property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === Compositor.focusedMonitor?.name)
 
     property string currentIndicator: "volume"
     property var indicators: [
@@ -57,7 +55,7 @@ Scope {
     }
 
     Connections {
-        target: Hyprsunset
+        target: NightLight
         function onGammaChangeAttempt() {
             root.protectionMessage = "";
             root.currentIndicator = "gamma";
@@ -107,6 +105,7 @@ Scope {
                 }
             }
 
+            BackgroundEffect.blurRegion: Region { item: contentColumnLayout }
             WlrLayershell.namespace: "quickshell:onScreenDisplay"
             WlrLayershell.layer: WlrLayer.Overlay
             anchors {
@@ -216,22 +215,6 @@ Scope {
 
         function toggle() {
             GlobalStates.osdVolumeOpen = !GlobalStates.osdVolumeOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "osdVolumeTrigger"
-        description: "Triggers volume OSD on press"
-
-        onPressed: {
-            root.triggerOsd();
-        }
-    }
-    GlobalShortcut {
-        name: "osdVolumeHide"
-        description: "Hides volume OSD on press"
-
-        onPressed: {
-            GlobalStates.osdVolumeOpen = false;
         }
     }
 }

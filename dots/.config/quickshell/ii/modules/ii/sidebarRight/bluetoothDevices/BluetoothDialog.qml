@@ -11,8 +11,6 @@ import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 WindowDialog {
     id: root
     backgroundHeight: 600

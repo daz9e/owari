@@ -2,13 +2,13 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
+import qs.services
 
 /**
- * Manages a HyprlandFocusGrab that's to be shared by all windows.
- * "Persistent" is for windows that should always be included but not closed on dismiss, like bar and onscreen keyboard.
- * "Dismissable" is for stuff like sidebars
- */ 
+ * Manages a shared focus grab for dismissable/persistent shell windows.
+ * On niri this is implemented via CompositorFocusGrab, which dismisses when
+ * a regular window gains focus (i.e. the user clicked outside the shell).
+ */
 Singleton {
     id: root
 
@@ -60,13 +60,12 @@ Singleton {
         );
     }
 
-    HyprlandFocusGrab {
+    CompositorFocusGrab {
         id: grab
-        windows: root.dismissable.every(w => !w?.focusable) || root.dismissable.some(w => hasActive(w?.contentItem)) ? [...root.dismissable, ...root.persistent] : [...root.dismissable]
+        windows: [...root.dismissable, ...root.persistent]
         active: root.dismissable.length > 0
         onCleared: () => {
             root.dismiss();
         }
     }
-
 }

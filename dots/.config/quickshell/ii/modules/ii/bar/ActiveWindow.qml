@@ -5,16 +5,15 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 Item {
     id: root
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.QsWindow.window?.screen)
-    readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
+    readonly property var monitor: Compositor.monitorFor(root.QsWindow.window?.screen)
+    readonly property var activeWindow: Compositor.activeWindow
 
-    property string activeWindowAddress: `0x${activeWindow?.HyprlandToplevel?.address}`
-    property bool focusingThisMonitor: HyprlandData.activeWorkspace?.monitor == monitor?.name
-    property var biggestWindow: HyprlandData.biggestWindowForWorkspace(HyprlandData.monitors[root.monitor?.id]?.activeWorkspace.id)
+    property string activeWindowAddress: activeWindow?.address ?? ""
+    property bool focusingThisMonitor: Compositor.focusedMonitor?.name === monitor?.name
+    property var biggestWindow: Compositor.biggestWindowForWorkspace(Compositor.activeWorkspaceForOutput(root.monitor?.name)?.id ?? Compositor.activeWorkspace?.id ?? 1)
 
     implicitWidth: colLayout.implicitWidth
 
@@ -31,8 +30,8 @@ Item {
             font.pixelSize: Appearance.font.pixelSize.smaller
             color: Appearance.colors.colSubtext
             elide: Text.ElideRight
-            text: root.focusingThisMonitor && root.activeWindow?.activated && root.biggestWindow ? 
-                root.activeWindow?.appId :
+            text: root.focusingThisMonitor && root.activeWindow && root.biggestWindow ?
+                root.activeWindow.appId :
                 (root.biggestWindow?.class) ?? Translation.tr("Desktop")
 
         }
@@ -42,8 +41,8 @@ Item {
             font.pixelSize: Appearance.font.pixelSize.small
             color: Appearance.colors.colOnLayer0
             elide: Text.ElideRight
-            text: root.focusingThisMonitor && root.activeWindow?.activated && root.biggestWindow ? 
-                root.activeWindow?.title :
+            text: root.focusingThisMonitor && root.activeWindow && root.biggestWindow ?
+                root.activeWindow.title :
                 (root.biggestWindow?.title) ?? `${Translation.tr("Workspace")} ${monitor?.activeWorkspace?.id ?? 1}`
         }
 

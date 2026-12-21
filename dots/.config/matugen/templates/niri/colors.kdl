@@ -1,0 +1,9 @@
+layout {
+    border {
+        on
+        width 1
+        active-color "#{{colors.outline_variant.default.hex_stripped}}77"
+        inactive-color "#{{colors.surface_container_low.default.hex_stripped}}33"
+        urgent-color "#{{colors.error.default.hex_stripped}}aa"
+    }
+}

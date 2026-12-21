@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.modules.common
@@ -39,7 +38,7 @@ Scope {
             implicitWidth: content.implicitWidth
             implicitHeight: content.implicitHeight
 
-            HyprlandFocusGrab {
+            CompositorFocusGrab {
                 id: focusGrab
                 active: true
                 windows: [panelWindow]
@@ -78,13 +77,6 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftToggle"
-        description: "Toggles left sidebar on press"
-
-        onPressed: root.toggleOpen()
-    }
-
     IpcHandler {
         target: "mediaControls"
 
@@ -93,12 +85,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "mediaControlsToggle"
-        description: "Toggles media controls on press"
-
-        onPressed: {
-            GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
-        }
-    }
 }

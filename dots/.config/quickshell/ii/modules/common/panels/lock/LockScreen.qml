@@ -7,8 +7,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
 
@@ -18,6 +16,7 @@ Scope {
         id: sessionLockSurface
         color: "transparent"
         Loader {
+            id: lockSurfaceLoader
             active: GlobalStates.screenLocked
             anchors.fill: parent
             opacity: active ? 1 : 0
@@ -25,6 +24,9 @@ Scope {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
             sourceComponent: root.lockSurface
+            onLoaded: {
+                if (item) item.anchors.fill = lockSurfaceLoader;
+            }
         }
     }
 
@@ -93,10 +95,6 @@ Scope {
     }
 
     function lock() {
-        if (Config.options.lock.useHyprlock) {
-            Quickshell.execDetached(["bash", "-c", "pidof hyprlock || hyprlock"]);
-            return;
-        }
         GlobalStates.screenLocked = true;
     }
 
@@ -111,28 +109,9 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "lock"
-        description: "Locks the screen"
-
-        onPressed: {
-            root.lock()
-        }
-    }
-
-    GlobalShortcut {
-        name: "lockFocus"
-        description: "Re-focuses the lock screen. This is because Hyprland after waking up for whatever reason"
-            + "decides to keyboard-unfocus the lock screen"
-
-        onPressed: {
-            lockContext.shouldReFocus();
-        }
-    }
-
     function initIfReady() {
         if (!Config.ready || !Persistent.ready) return;
-        if (Config.options.lock.launchOnStartup && Persistent.isNewHyprlandInstance) {
+        if (Config.options.lock.launchOnStartup && Persistent.isNewNiriInstance) {
             root.lock();
         } else {
             KeyringStorage.fetchKeyringData();

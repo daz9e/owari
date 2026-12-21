@@ -11,6 +11,7 @@ import qs.modules.common.panels.lock
 import qs.modules.ii.bar as Bar
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.modules.ii.background.widgets.clock
 
 MouseArea {
     id: root
@@ -18,6 +19,65 @@ MouseArea {
     property bool active: false
     property bool showInputField: active || context.currentText.length > 0
     readonly property bool requirePasswordToPower: Config.options.lock.security.requirePasswordToPower
+
+    // Session lock surfaces are rendered by the compositor alone (niri hides
+    // layer-shell surfaces while locked), so the lock screen draws its own
+    // wallpaper and clock here instead of relying on Background.qml.
+    readonly property bool wallpaperIsVideo: {
+        const p = Config.options.background.wallpaperPath;
+        return p.endsWith(".mp4") || p.endsWith(".webm") || p.endsWith(".mkv") || p.endsWith(".avi") || p.endsWith(".mov");
+    }
+    readonly property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
+
+    Item {
+        id: lockBackground
+        anchors.fill: parent
+
+        StyledImage {
+            id: wallpaper
+            anchors.fill: parent
+            source: root.wallpaperPath || ""
+            fillMode: Image.PreserveAspectCrop
+            visible: opacity > 0 && !blurLoader.active
+            opacity: (status === Image.Ready && !root.wallpaperIsVideo) ? 1 : 0
+            cache: false
+            smooth: false
+        }
+
+        Loader {
+            id: blurLoader
+            anchors.fill: parent
+            active: Config.options.lock.blur.enable
+            sourceComponent: GaussianBlur {
+                source: wallpaper
+                anchors.fill: parent
+                radius: Config.options.lock.blur.radius
+                samples: Math.min(radius * 2 + 1, 61)
+                Rectangle {
+                    anchors.fill: parent
+                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.7)
+                }
+            }
+        }
+
+        ClockWidget {
+            id: lockClock
+            anchors.fill: parent
+            screenWidth: root.width
+            screenHeight: root.height
+            scaledScreenWidth: root.width
+            scaledScreenHeight: root.height
+            wallpaperScale: 1
+            visible: Config.options.background.widgets.clock.enable
+        }
+    }
+
+    // Fallback under the wallpaper/blur if the image is not ready yet.
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        color: Appearance.colors.colLayer0
+    }
 
     // Force focus on entry
     function forceFieldFocus() {
@@ -269,7 +329,7 @@ MouseArea {
                 Loader {
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: StyledText {
-                        text: HyprlandXkb.currentLayoutCode
+                        text: Xkb.currentLayoutCode
                         color: Appearance.colors.colOnSurfaceVariant
                         animateChange: true
                     }

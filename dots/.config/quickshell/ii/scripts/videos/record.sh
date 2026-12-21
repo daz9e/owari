@@ -20,7 +20,7 @@ getaudiooutput() {
     pactl list sources | grep 'Name' | grep 'monitor' | cut -d ' ' -f2
 }
 getactivemonitor() {
-    hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name'
+    niri msg --json focused-output | jq -r '.name // empty'
 }
 
 mkdir -p "$RECORDING_DIR"

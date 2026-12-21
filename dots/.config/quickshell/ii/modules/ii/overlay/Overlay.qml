@@ -8,8 +8,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
-
 Scope {
     id: root
 
@@ -44,7 +42,7 @@ Scope {
                 right: true
             }
 
-            HyprlandFocusGrab {
+            CompositorFocusGrab {
                 id: grab
                 windows: [overlayWindow]
                 active: false
@@ -83,12 +81,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "overlayToggle"
-        description: "Toggles overlay on press"
-
-        onPressed: {
-            GlobalStates.overlayOpen = !GlobalStates.overlayOpen;
-        }
-    }
 }

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import qs.services
 import qs.modules.common
@@ -52,7 +51,7 @@ Item {
         }
     }
 
-    HyprlandFocusGrab {
+    CompositorFocusGrab {
         id: focusGrab
         active: false
         windows: [trayOverflowLayout.QsWindow?.window, root.activeMenu]
