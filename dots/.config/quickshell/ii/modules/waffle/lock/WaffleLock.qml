@@ -64,7 +64,7 @@ LockScreen {
             anchors.fill: bg
             source: bg
             radius: 100
-            samples: radius * 2 + 1
+            samples: 41
             scale: root.passwordView ? 1.1 : 1
             opacity: root.passwordView ? 1 : 0
 

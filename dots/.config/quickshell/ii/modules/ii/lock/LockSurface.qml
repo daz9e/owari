@@ -51,7 +51,7 @@ MouseArea {
                 source: wallpaper
                 anchors.fill: parent
                 radius: Config.options.lock.blur.radius
-                samples: Math.min(radius * 2 + 1, 41)
+                samples: Math.min(Math.round(radius) * 2 + 1, 41)
                 Rectangle {
                     anchors.fill: parent
                     color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.7)
