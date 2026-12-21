@@ -1,3 +1,31 @@
 // User-local niri overrides.
-// This file is included at the end of config.kdl.
-// You can add extra binds, window rules, outputs, etc. here.
+// This file is included at the end of config.kdl, so anything set here wins over
+// the end4 defaults. Updates do not overwrite it, and niri reloads it on save.
+// Check it with: niri validate
+//
+// Uncomment and edit what you need.
+
+// Keyboard layouts. Without this, the system layout is used (see `localectl`).
+// input {
+//     keyboard {
+//         xkb {
+//             layout "us,ru"
+//             options "grp:alt_shift_toggle"
+//         }
+//     }
+// }
+
+// Monitor scale and mode. List the outputs with: niri msg outputs
+// output "eDP-1" {
+//     scale 1.5
+// }
+
+// Binds. A key that end4 already uses is replaced by the one set here.
+// binds {
+//     Super+Return { spawn "kitty"; }
+// }
+
+// Gaps, borders, etc. Only the properties set here change.
+// layout {
+//     gaps 8
+// }

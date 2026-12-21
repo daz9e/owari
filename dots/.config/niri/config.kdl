@@ -23,9 +23,8 @@ cursor {
 
 input {
     keyboard {
-        xkb {
-            layout "us"
-        }
+        // No xkb section on purpose: niri then uses the system layout (localectl).
+        // Set your own layouts in custom.kdl.
         numlock
         repeat-delay 250
         repeat-rate 35
