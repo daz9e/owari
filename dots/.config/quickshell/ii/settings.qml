@@ -182,7 +182,8 @@ ApplicationWindow {
                         buttonText: justCopied ? Translation.tr("Path copied") : Translation.tr("Config file")
                         expanded: navRail.expanded
                         downAction: () => {
-                            Qt.openUrlExternally(`${Directories.config}/illogical-impulse/config.json`);
+                            // Open in a terminal editor directly: there is often no default app for application/json
+                            Quickshell.execDetached(["bash", "-c", `${Config.options.apps.terminal} -e "\${EDITOR:-nano}" "$1"`, "bash", CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`)]);
                         }
                         altAction: () => {
                             Quickshell.clipboardText = CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`);
