@@ -460,6 +460,11 @@ Singleton {
                 property bool filterPassive: true
             }
 
+            property JsonObject dictation: JsonObject {
+                property bool enable: true
+                property string animation: "bars" // "wave" | "bars" | "shapes"
+            }
+
             property JsonObject musicRecognition: JsonObject {
                 property int timeout: 16
                 property int interval: 4

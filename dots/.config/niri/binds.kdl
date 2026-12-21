@@ -4,6 +4,7 @@ binds {
     // ------------------------------------------------------------------
     Super+Tab hotkey-overlay-title="Toggle overview" { toggle-overview; }
     Super+Space hotkey-overlay-title="Shell: Search" { spawn-sh "qs -c ii ipc call search toggle"; }
+    Super+Shift+Space hotkey-overlay-title="Shell: Voice dictation" { spawn-sh "qs -c ii ipc call dictation toggle"; }
     Super+V hotkey-overlay-title="Shell: Clipboard overview" { spawn-sh "qs -c ii ipc call search clipboardToggle"; }
     Super+Period hotkey-overlay-title="Shell: Emoji picker" { spawn-sh "qs -c ii ipc call search emojiToggle"; }
     Super+A hotkey-overlay-title="Shell: Toggle left sidebar" { spawn-sh "qs -c ii ipc call sidebarLeft toggle"; }

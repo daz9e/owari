@@ -9,6 +9,7 @@
 import "modules/common"
 import "services"
 import "panelFamilies"
+import "modules/dictation"
 
 import QtQuick
 import QtQuick.Window
@@ -55,6 +56,12 @@ ShellRoot {
         component: WaffleFamily {}
     }
 
+
+    // Family-independent features
+    LazyLoader {
+        active: Config.ready && Config.options.dictation.enable
+        component: DictationPanel {}
+    }
 
     // Shortcuts
     IpcHandler {
