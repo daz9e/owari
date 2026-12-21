@@ -1,5 +1,5 @@
 <div align="center">
-    <h1>【 end_4's Hyprland dotfiles 】</h1>
+    <h1>【 end_4's dotfiles — niri + NixOS port 】</h1>
     <h3></h3>
 </div>
 
@@ -17,9 +17,8 @@
     <h3></h3>
 </div>
 
-> [!WARNING]  
-> Hyprland 0.55 update:
-> If your distro has not shipped Hyprland 0.55 and/or you're not ready for it, you should switch to the Pre-Hyprland Luaification release (or not update yet, if you're going to do that). See the wiki for more info: [Install](https://ii.clsty.link/en/ii-qs/01setup/#automated-installation) | [Update](https://ii.clsty.link/en/ii-qs/01setup/#updating)
+> [!NOTE]  
+> This branch ports the original Hyprland dotfiles to **niri** (Quickshell 0.3.x / niri 26.04) and adds a NixOS flake with a home-manager module. See [nix/README.md](../nix/README.md) for NixOS setup and details about the migration.
 
 <details> 
   <summary>What this is/isn't</summary>
@@ -33,7 +32,7 @@
 <details> 
   <summary>Notable features</summary>
      
-  - **Overview**: Shows open apps with live previews
+  - **Overview**: Shows open apps and workspaces (window cards with app icons on niri; live previews were Hyprland-specific)
   - **AI**: Gemini, Ollama, and more
   - **QoL**: screen translation, anti-flashbang, Google Lens
   - **Material themes**: Choose your wallpaper, done, enjoy
@@ -43,10 +42,8 @@
 <details> 
   <summary>Installation</summary>
 
-   - **IMPORTANT: Hyprland 0.55 Update**: If your distro has not shipped Hyprland 0.55 and/or you're not ready for it, you should switch to the Pre-Hyprland Luaification release. See [the wiki](https://ii.clsty.link/en/ii-qs/01setup/) for more info
-   - Just run `bash <(curl -s https://ii.clsty.link/get)`
-     - Or, clone this repo and run `./setup install`
-     - See [the wiki](https://ii.clsty.link/en/ii-qs/01setup/) for more details
+   - **NixOS (recommended)**: use the flake module — see [nix/README.md](../nix/README.md).
+   - **Arch / other distros**: clone this repo and run `./setup install` (installs niri and the ported dotfiles).
    - **Keybinds**: Should be somewhat familiar to Windows or GNOME users. Important ones:
      - `Super`+`/` = keybind list
      - `Super`+`Enter` = terminal
@@ -59,7 +56,7 @@
 
   | Software | Purpose |
   | ------------- | ------------- |
-  | [Hyprland](https://github.com/hyprwm/hyprland) | The compositor (manages and renders windows) |
+  | [niri](https://github.com/YaLTeR/niri) | The Wayland compositor (manages and renders windows) |
   | [Quickshell](https://quickshell.outfoxxed.me/) | A QtQuick-based widget system, used for the status bar, sidebars, etc. |
   | Others | See [deps-info.md](https://github.com/end-4/dots-hyprland/blob/main/sdata/deps-info.md) |
 

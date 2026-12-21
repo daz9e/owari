@@ -214,22 +214,22 @@ apply_quickshell_config() {
   esac
 }
 
-update_hypr_config() {
-  log_header "Update Hyprland Config"
+update_niri_config() {
+  log_header "Update Niri Config"
 
-  local user_hypr="${HOME}/.config/hypr"
-  local repo_hypr="${REPO_ROOT}/dots/.config/hypr"
+  local user_niri="${HOME}/.config/niri"
+  local repo_niri="${REPO_ROOT}/dots/.config/niri"
   local timestamp
   timestamp=$(date +%Y%m%d-%H%M%S)
 
-  if [[ ! -d "${user_hypr}" ]] || [[ ! -d "${repo_hypr}" ]]; then
-    log_info "Hypr config not found, skipping"
+  if [[ ! -d "${user_niri}" ]] || [[ ! -d "${repo_niri}" ]]; then
+    log_info "Niri config not found, skipping"
     return
   fi
 
   echo
-  echo -e "${STY_CYAN}Update hyprland config?${STY_RST}"
-  echo -e "${STY_YELLOW}Note: /custom/ directory will be preserved${STY_RST}"
+  echo -e "${STY_CYAN}Update niri config?${STY_RST}"
+  echo -e "${STY_YELLOW}Note: custom.kdl will be preserved${STY_RST}"
   echo
   echo "1) Update now"
   echo "2) Backup, then update"
@@ -242,18 +242,17 @@ update_hypr_config() {
   case $choice in
   1)
     if [[ "$DRY_RUN" == true ]]; then
-      log_info "[DRY-RUN] Would update hypr"
+      log_info "[DRY-RUN] Would update niri"
     else
-      local temp_custom="/tmp/hypr-custom-${timestamp}"
-      [[ -d "${user_hypr}/custom" ]] && cp -r "${user_hypr}/custom" "${temp_custom}"
-      rm -rf "${user_hypr}"
-      cp -r "${repo_hypr}" "${user_hypr}"
-      if [[ -d "${temp_custom}" ]]; then
-        rm -rf "${user_hypr}/custom"
-        cp -r "${temp_custom}" "${user_hypr}/custom"
-        rm -rf "${temp_custom}"
+      local temp_custom="/tmp/niri-custom-${timestamp}"
+      [[ -f "${user_niri}/custom.kdl" ]] && cp -f "${user_niri}/custom.kdl" "${temp_custom}"
+      rm -rf "${user_niri}"
+      cp -r "${repo_niri}" "${user_niri}"
+      if [[ -f "${temp_custom}" ]]; then
+        cp -f "${temp_custom}" "${user_niri}/custom.kdl"
+        rm -f "${temp_custom}"
       fi
-      log_success "Hypr updated"
+      log_success "Niri updated"
     fi
     ;;
   2)
@@ -261,20 +260,19 @@ update_hypr_config() {
       log_info "[DRY-RUN] Would backup and update"
     else
       mkdir -p "${BACKUP_DIR}"
-      local backup_name="hypr.${timestamp}.bak"
-      cp -r "${user_hypr}" "${BACKUP_DIR}/${backup_name}"
+      local backup_name="niri.${timestamp}.bak"
+      cp -r "${user_niri}" "${BACKUP_DIR}/${backup_name}"
       log_success "Backup: ${backup_name}"
 
-      local temp_custom="/tmp/hypr-custom-${timestamp}"
-      [[ -d "${user_hypr}/custom" ]] && cp -r "${user_hypr}/custom" "${temp_custom}"
-      rm -rf "${user_hypr}"
-      cp -r "${repo_hypr}" "${user_hypr}"
-      if [[ -d "${temp_custom}" ]]; then
-        rm -rf "${user_hypr}/custom"
-        cp -r "${temp_custom}" "${user_hypr}/custom"
-        rm -rf "${temp_custom}"
+      local temp_custom="/tmp/niri-custom-${timestamp}"
+      [[ -f "${user_niri}/custom.kdl" ]] && cp -f "${user_niri}/custom.kdl" "${temp_custom}"
+      rm -rf "${user_niri}"
+      cp -r "${repo_niri}" "${user_niri}"
+      if [[ -f "${temp_custom}" ]]; then
+        cp -f "${temp_custom}" "${user_niri}/custom.kdl"
+        rm -f "${temp_custom}"
       fi
-      log_success "Hypr updated"
+      log_success "Niri updated"
     fi
     ;;
   3)
@@ -317,7 +315,7 @@ if copy_and_commit_user_config; then
   fi
 fi
 
-update_hypr_config
+update_niri_config
 
 # back to main
 if [[ "$DRY_RUN" != true ]]; then

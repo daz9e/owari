@@ -1,0 +1,14 @@
+groups=(illogical-impulse)
+pkgname=illogical-impulse-niri
+pkgver=1.0
+pkgrel=1
+pkgdesc='Illogical Impulse Niri related packages'
+arch=(any)
+license=(None)
+depends=(
+  niri
+  xwayland-satellite
+  wl-clipboard
+  gammastep
+  swayidle
+)

@@ -42,20 +42,17 @@ patterns:
     condition:
       type: "terminal"
       value: "kitty"
-  # Hyprland    
-  - from: "dots/.config/hypr"
-    to: "$XDG_CONFIG_HOME/hypr"
+  # Niri
+  - from: "dots/.config/niri"
+    to: "$XDG_CONFIG_HOME/niri"
     mode: "sync"
-    excludes: ["custom", "hyprlock.conf", "hypridle.conf"]
-  # Hyprland special files
-  - from: "dots/.config/hypr/hypridle.conf"
-    to: "$XDG_CONFIG_HOME/hypr/hypridle.conf"
+    excludes: ["custom.kdl", "colors.kdl"]
+  # Niri special files
+  - from: "dots/.config/niri/custom.kdl"
+    to: "$XDG_CONFIG_HOME/niri/custom.kdl"
     mode: "soft-backup"
-  - from: "dots/.config/hypr/hyprlock.conf"
-    to: "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
-    mode: "soft-backup"
-  - from: "dots/.config/hypr/custom"
-    to: "$XDG_CONFIG_HOME/hypr/custom"
+  - from: "dots/.config/niri/colors.kdl"
+    to: "$XDG_CONFIG_HOME/niri/colors.kdl"
     mode: "skip-if-exists"
   - from: "dots/.local/share/icons"
     to: "$XDG_DATA_HOME/icons"

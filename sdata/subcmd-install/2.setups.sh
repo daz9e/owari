@@ -73,7 +73,7 @@ elif [[ -f /run/openrc/softlevel ]]; then
 elif [[ ! -z $(dinitctl --version 2>/dev/null) ]]; then
   # Modules loading
   v bash -c "echo i2c-dev | sudo tee -a /etc/modules"
-  v bash -c "echo -e '-- Fix user Ydotool not working\nhl.env(\"YDOTOOL_SOCKET\", \"/tmp/.ydotool_socket\")' | tee -a \$HOME/.config/hypr/custom/env.lua"
+  v bash -c "mkdir -p \$HOME/.config/niri && [ -f \$HOME/.config/niri/custom.kdl ] || echo '// User overrides' > \$HOME/.config/niri/custom.kdl"
   v bash -c "echo -e 'type = process\ncommand = /usr/bin/ydotoold\nlogfile = /var/log/dinit/ydotool.log\ndepends-on = dbus\nsmooth-recovery = true' | sudo tee /etc/dinit.d/ydotool"
   
   # Quick check for services to avoid "service already enabled" error"

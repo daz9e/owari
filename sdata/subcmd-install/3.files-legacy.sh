@@ -4,11 +4,11 @@
 # shellcheck shell=bash
 
 #####################################################################################
-# MISC (For dots/.config/* but not quickshell, not fish, not Hyprland, not fontconfig)
+# MISC (For dots/.config/* but not quickshell, not fish, not Niri, not fontconfig)
 case "${SKIP_MISCCONF}" in
   true) true;;
   *)
-    for i in $(find dots/.config/ -mindepth 1 -maxdepth 1 ! -name 'quickshell' ! -name 'fish' ! -name 'hypr' ! -name 'fontconfig' -exec basename {} \;); do
+    for i in $(find dots/.config/ -mindepth 1 -maxdepth 1 ! -name 'quickshell' ! -name 'fish' ! -name 'niri' ! -name 'fontconfig' -exec basename {} \;); do
 #      i="dots/.config/$i"
       echo "[$0]: Found target: dots/.config/$i"
       if [ -d "dots/.config/$i" ];then install_dir__sync "dots/.config/$i" "$XDG_CONFIG_HOME/$i"
@@ -43,36 +43,19 @@ case "${SKIP_FONTCONFIG}" in
     esac;;
 esac
 
-# For Hyprland
-case "${SKIP_HYPRLAND}" in
+# For Niri
+case "${SKIP_NIRI}" in
   true) true;;
   *)
-    install_dir__sync dots/.config/hypr/hyprland "$XDG_CONFIG_HOME"/hypr/hyprland
-    if [ -f "${XDG_CONFIG_HOME}/hypr/hyprland.conf" ]; then
-      mv "${XDG_CONFIG_HOME}/hypr/hyprland.conf" "${XDG_CONFIG_HOME}/hypr/hyprland.conf.old" # disable old config
-      echo 'hyprland.conf has been renamed to hyprland.conf.old. This is to allow the new lua config to load.'
+    install_dir__sync dots/.config/niri/scripts "$XDG_CONFIG_HOME"/niri/scripts
+    for i in config.kdl binds.kdl swayidle.conf; do
+      install_file "dots/.config/niri/$i" "$XDG_CONFIG_HOME/niri/$i"
+    done
+    install_file__auto_backup "dots/.config/niri/custom.kdl" "$XDG_CONFIG_HOME/niri/custom.kdl"
+    if [ ! -f "$XDG_CONFIG_HOME/niri/colors.kdl" ]; then
+      install_file "dots/.config/niri/colors.kdl" "$XDG_CONFIG_HOME/niri/colors.kdl"
     fi
-    for i in hyprlock.conf ; do
-      install_file__auto_backup "dots/.config/hypr/$i" "${XDG_CONFIG_HOME}/hypr/$i"
-    done
-    for i in hyprland.lua ; do
-      case "${SKIP_HYPRLAND_ENTRY}" in
-        true) true;;
-        *) install_file "dots/.config/hypr/$i" "${XDG_CONFIG_HOME}/hypr/$i" ;;
-      esac
-    done
-    for i in hypridle.conf ; do
-      if [[ "${INSTALL_VIA_NIX}" == true ]]; then
-        install_file__auto_backup "dots-extra/via-nix/$i" "${XDG_CONFIG_HOME}/hypr/$i"
-      else
-        install_file__auto_backup "dots/.config/hypr/$i" "${XDG_CONFIG_HOME}/hypr/$i"
-      fi
-    done
-    if [ "$OS_GROUP_ID" = "fedora" ];then
-      v bash -c "printf \"# For fedora to setup polkit\nexec-once = /usr/libexec/kf6/polkit-kde-authentication-agent-1\n\" >> ${XDG_CONFIG_HOME}/hypr/hyprland/execs.conf"
-    fi
-
-    install_dir__ignore_existing "dots/.config/hypr/custom" "${XDG_CONFIG_HOME}/hypr/custom"
+    chmod +x "$XDG_CONFIG_HOME"/niri/scripts/*.sh "$XDG_CONFIG_HOME"/niri/scripts/*/*.sh 2>/dev/null || true
     ;;
 esac
 
