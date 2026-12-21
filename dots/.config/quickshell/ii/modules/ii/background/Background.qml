@@ -215,7 +215,8 @@ Variants {
                 sourceComponent: GaussianBlur {
                     source: wallpaper
                     radius: GlobalStates.screenLocked ? Config.options.lock.blur.radius : 0
-                    samples: radius * 2 + 1
+                    // Fixed while radius animates, so the shader is not regenerated every frame
+                    samples: Math.min(Config.options.lock.blur.radius * 2 + 1, 41)
 
                     Rectangle {
                         opacity: GlobalStates.screenLocked ? 1 : 0
