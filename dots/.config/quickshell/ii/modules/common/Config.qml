@@ -463,6 +463,7 @@ Singleton {
             property JsonObject dictation: JsonObject {
                 property bool enable: true
                 property string animation: "bars" // "wave" | "bars" | "shapes"
+                property bool simulateInput: false // Fake voice level instead of the microphone (development)
             }
 
             property JsonObject musicRecognition: JsonObject {
