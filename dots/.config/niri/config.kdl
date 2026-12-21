@@ -1,6 +1,5 @@
 include "colors.kdl"
 include "binds.kdl"
-include optional=true "custom.kdl"
 
 prefer-no-csd
 
@@ -364,3 +363,6 @@ spawn-sh-at-startup "sleep 1; dbus-update-activation-environment --systemd WAYLA
 spawn-sh-at-startup "command -v easyeffects >/dev/null 2>&1 && easyeffects --hide-window --service-mode >/dev/null 2>&1 &"
 spawn-sh-at-startup "wl-paste --type text --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"
 spawn-sh-at-startup "wl-paste --type image --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"
+
+// Local override last so custom.kdl input/xkb settings win over the defaults above.
+include optional=true "custom.kdl"
