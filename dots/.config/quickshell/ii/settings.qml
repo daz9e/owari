@@ -183,7 +183,7 @@ ApplicationWindow {
                         expanded: navRail.expanded
                         downAction: () => {
                             // Open in a terminal editor directly: there is often no default app for application/json
-                            Quickshell.execDetached(["bash", "-c", `${Config.options.apps.terminal} -e "\${EDITOR:-nano}" "$1"`, "bash", CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`)]);
+                            Quickshell.execDetached(["bash", "-c", `${Config.options.apps.terminal} -e \${EDITOR:-nano} "$1"`, "bash", CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`)]);
                         }
                         altAction: () => {
                             Quickshell.clipboardText = CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`);
