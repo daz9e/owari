@@ -1,0 +1,3 @@
+// User-local niri overrides.
+// This file is included at the end of config.kdl.
+// You can add extra binds, window rules, outputs, etc. here.

@@ -1,0 +1,158 @@
+binds {
+    // ------------------------------------------------------------------
+    // Shell
+    // ------------------------------------------------------------------
+    Super+Tab hotkey-overlay-title="Shell: Toggle overview" { spawn-sh "qs -c ii ipc call search workspacesToggle"; }
+    Super+V hotkey-overlay-title="Shell: Clipboard overview" { spawn-sh "qs -c ii ipc call search clipboardToggle"; }
+    Super+Period hotkey-overlay-title="Shell: Emoji picker" { spawn-sh "qs -c ii ipc call search emojiToggle"; }
+    Super+A hotkey-overlay-title="Shell: Toggle left sidebar" { spawn-sh "qs -c ii ipc call sidebarLeft toggle"; }
+    Super+B hotkey-overlay-title="Shell: Toggle left sidebar" { spawn-sh "qs -c ii ipc call sidebarLeft toggle"; }
+    Super+O hotkey-overlay-title="Shell: Toggle left sidebar" { spawn-sh "qs -c ii ipc call sidebarLeft toggle"; }
+    Super+Alt+A hotkey-overlay-title="Shell: Detach left sidebar" { spawn-sh "qs -c ii ipc call sidebarLeft toggleDetach"; }
+    Super+N hotkey-overlay-title="Shell: Toggle right sidebar" { spawn-sh "qs -c ii ipc call sidebarRight toggle"; }
+    Super+Slash hotkey-overlay-title="Shell: Toggle cheatsheet" { spawn-sh "qs -c ii ipc call cheatsheet toggle"; }
+    Super+K hotkey-overlay-title="Shell: Toggle on-screen keyboard" { spawn-sh "qs -c ii ipc call osk toggle"; }
+    Super+M hotkey-overlay-title="Shell: Toggle media controls" { spawn-sh "qs -c ii ipc call mediaControls toggle"; }
+    Super+G hotkey-overlay-title="Shell: Toggle widget overlay" { spawn-sh "qs -c ii ipc call overlay toggle"; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Shell: Toggle session menu" { spawn-sh "qs -c ii ipc call session toggle || wlogout -p layer-shell"; }
+    Super+J hotkey-overlay-title="Shell: Toggle bar" { spawn-sh "qs -c ii ipc call bar toggle"; }
+    Ctrl+Super+T hotkey-overlay-title="Shell: Change wallpaper" { spawn-sh "qs -c ii ipc call wallpaperSelector toggle"; }
+    Ctrl+Super+Alt+T hotkey-overlay-title="Shell: Random wallpaper" { spawn-sh "qs -c ii ipc call wallpaperSelector random"; }
+    Ctrl+Super+Shift+D hotkey-overlay-title="Shell: Toggle light/dark mode" { spawn-sh "qs -c ii ipc call theme toggleLightDark"; }
+    Ctrl+Super+R hotkey-overlay-title="Shell: Restart widgets" { spawn-sh "$HOME/.config/niri/scripts/restart-shell.sh"; }
+    Ctrl+Super+P hotkey-overlay-title="Shell: Cycle panel family" { spawn-sh "qs -c ii ipc call panelFamily cycle"; }
+    Shift+Super+Alt+Slash { spawn-sh "qs -p $HOME/.config/quickshell/ii/welcome.qml"; }
+
+    // ------------------------------------------------------------------
+    // Utilities
+    // ------------------------------------------------------------------
+    Super+Shift+S hotkey-overlay-title="Utilities: Screen snip" { spawn-sh "qs -c ii ipc call region screenshot || $HOME/.config/niri/scripts/screenshot-clipboard.sh"; }
+    Super+Shift+A hotkey-overlay-title="Utilities: Google Lens" { spawn-sh "qs -c ii ipc call region search || $HOME/.config/niri/scripts/snip_to_search.sh"; }
+    Super+Shift+X hotkey-overlay-title="Utilities: Character recognition >> clipboard" { spawn-sh "qs -c ii ipc call region ocr || (grim -g \"$(slurp)\" - | tesseract - stdout 2>/dev/null | wl-copy)"; }
+    Super+Shift+T hotkey-overlay-title="Utilities: Translate screen content" { spawn-sh "qs -c ii ipc call screenTranslator translate"; }
+    Super+Shift+C hotkey-overlay-title="Utilities: Pick color #RRGGBB >> clipboard" { spawn-sh "$HOME/.config/niri/scripts/pick-color.sh"; }
+    Super+Shift+R hotkey-overlay-title="Utilities: Record region (no sound)" { spawn-sh "qs -c ii ipc call region record || $HOME/.config/quickshell/ii/scripts/videos/record.sh"; }
+    Super+Alt+R hotkey-overlay-title="Utilities: Record region (no sound)" { spawn-sh "qs -c ii ipc call region record || $HOME/.config/quickshell/ii/scripts/videos/record.sh"; }
+    Ctrl+Alt+R hotkey-overlay-title="Utilities: Record fullscreen" { spawn-sh "$HOME/.config/quickshell/ii/scripts/videos/record.sh --fullscreen"; }
+    Super+Shift+Alt+R hotkey-overlay-title="Utilities: Record screen (with sound)" { spawn-sh "$HOME/.config/quickshell/ii/scripts/videos/record.sh --fullscreen --sound"; }
+    Print allow-when-locked=true hotkey-overlay-title="Utilities: Screenshot >> clipboard" { spawn-sh "$HOME/.config/niri/scripts/screenshot-clipboard.sh"; }
+    Ctrl+Print allow-when-locked=true hotkey-overlay-title="Utilities: Screenshot >> clipboard & file" { spawn-sh "$HOME/.config/niri/scripts/screenshot-save.sh"; }
+    Super+Shift+Alt+MouseRight hotkey-overlay-title="Utilities: Generate AI summary for selected text" { spawn-sh "$HOME/.config/niri/scripts/ai/primary-buffer-query.sh"; }
+
+    // ------------------------------------------------------------------
+    // Media & hardware keys
+    // ------------------------------------------------------------------
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "qs -c ii ipc call brightness increment || brightnessctl s 5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "qs -c ii ipc call brightness decrement || brightnessctl s 5%-"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    Alt+XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPause allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    Super+Shift+N allow-when-locked=true hotkey-overlay-title="Media: Next track" { spawn-sh "playerctl next"; }
+    Super+Shift+B allow-when-locked=true hotkey-overlay-title="Media: Previous track" { spawn-sh "playerctl previous"; }
+    Super+Shift+P allow-when-locked=true hotkey-overlay-title="Media: Play/pause media" { spawn-sh "playerctl play-pause"; }
+    Super+Shift+M allow-when-locked=true hotkey-overlay-title="Media: Toggle mute" { spawn-sh "wpctl set-mute @DEFAULT_SINK@ toggle"; }
+    Super+Alt+M allow-when-locked=true hotkey-overlay-title="Media: Toggle mic" { spawn-sh "wpctl set-mute @DEFAULT_SOURCE@ toggle"; }
+
+    // ------------------------------------------------------------------
+    // Window management
+    // ------------------------------------------------------------------
+    Super+Left hotkey-overlay-title="Window: Focus Left" { focus-column-left; }
+    Super+Right hotkey-overlay-title="Window: Focus Right" { focus-column-right; }
+    Super+Up hotkey-overlay-title="Window: Focus Up" { focus-window-up; }
+    Super+Down hotkey-overlay-title="Window: Focus Down" { focus-window-down; }
+    Super+BracketLeft { focus-column-left; }
+    Super+BracketRight { focus-column-right; }
+    Super+Shift+Left hotkey-overlay-title="Window: Move Left" { move-column-left; }
+    Super+Shift+Right hotkey-overlay-title="Window: Move Right" { move-column-right; }
+    Super+Shift+Up hotkey-overlay-title="Window: Move Up" { move-window-up; }
+    Super+Shift+Down hotkey-overlay-title="Window: Move Down" { move-window-down; }
+    Super+Q hotkey-overlay-title="Window: Close" { close-window; }
+    Super+Shift+Alt+Q hotkey-overlay-title="Window: Forcefully zap a window" { spawn-sh "$HOME/.config/niri/scripts/kill-focused.sh"; }
+    Alt+F4 { spawn "notify-send" "Wrong close keybind" "Super+Q to close. Use Alt+F4 for Windows VMs" "-a" "Niri"; }
+    Super+Semicolon repeat=true { set-column-width "-10%"; }
+    Super+Apostrophe repeat=true { set-column-width "+10%"; }
+    Super+Minus repeat=true { set-column-width "-10%"; }
+    Super+Equal repeat=true { set-column-width "+10%"; }
+    Super+Alt+Space hotkey-overlay-title="Window: Float/Tile" { toggle-window-floating; }
+    Super+D hotkey-overlay-title="Window: Maximize" { maximize-column; }
+    Super+F hotkey-overlay-title="Window: Fullscreen" { fullscreen-window; }
+    Super+Alt+F hotkey-overlay-title="Window: Fullscreen spoof" { toggle-windowed-fullscreen; }
+
+    // Mouse move/resize (niri interactive move/resize)
+
+    // ------------------------------------------------------------------
+    // Workspaces
+    // ------------------------------------------------------------------
+    Super+1 hotkey-overlay-title="Workspace: Focus 1" { focus-workspace 1; }
+    Super+2 hotkey-overlay-title="Workspace: Focus 2" { focus-workspace 2; }
+    Super+3 hotkey-overlay-title="Workspace: Focus 3" { focus-workspace 3; }
+    Super+4 hotkey-overlay-title="Workspace: Focus 4" { focus-workspace 4; }
+    Super+5 hotkey-overlay-title="Workspace: Focus 5" { focus-workspace 5; }
+    Super+6 hotkey-overlay-title="Workspace: Focus 6" { focus-workspace 6; }
+    Super+7 hotkey-overlay-title="Workspace: Focus 7" { focus-workspace 7; }
+    Super+8 hotkey-overlay-title="Workspace: Focus 8" { focus-workspace 8; }
+    Super+9 hotkey-overlay-title="Workspace: Focus 9" { focus-workspace 9; }
+    Super+0 hotkey-overlay-title="Workspace: Focus 10" { focus-workspace 10; }
+    Super+Alt+1 hotkey-overlay-title="Window: Send to workspace 1" { move-window-to-workspace 1 focus=false; }
+    Super+Alt+2 hotkey-overlay-title="Window: Send to workspace 2" { move-window-to-workspace 2 focus=false; }
+    Super+Alt+3 hotkey-overlay-title="Window: Send to workspace 3" { move-window-to-workspace 3 focus=false; }
+    Super+Alt+4 hotkey-overlay-title="Window: Send to workspace 4" { move-window-to-workspace 4 focus=false; }
+    Super+Alt+5 hotkey-overlay-title="Window: Send to workspace 5" { move-window-to-workspace 5 focus=false; }
+    Super+Alt+6 hotkey-overlay-title="Window: Send to workspace 6" { move-window-to-workspace 6 focus=false; }
+    Super+Alt+7 hotkey-overlay-title="Window: Send to workspace 7" { move-window-to-workspace 7 focus=false; }
+    Super+Alt+8 hotkey-overlay-title="Window: Send to workspace 8" { move-window-to-workspace 8 focus=false; }
+    Super+Alt+9 hotkey-overlay-title="Window: Send to workspace 9" { move-window-to-workspace 9 focus=false; }
+    Super+Alt+0 hotkey-overlay-title="Window: Send to workspace 10" { move-window-to-workspace 10 focus=false; }
+    Ctrl+Super+Left hotkey-overlay-title="Workspace: Focus left" { focus-workspace-up; }
+    Ctrl+Super+Right hotkey-overlay-title="Workspace: Focus right" { focus-workspace-down; }
+    Ctrl+Super+Alt+Left { focus-workspace-up; }
+    Ctrl+Super+Alt+Right { focus-workspace-down; }
+    Super+Page_Down { focus-workspace-down; }
+    Super+Page_Up { focus-workspace-up; }
+    Ctrl+Super+Page_Down { focus-workspace-down; }
+    Ctrl+Super+Page_Up { focus-workspace-up; }
+    Super+Shift+Page_Down hotkey-overlay-title="Window: Send to workspace right" { move-window-to-workspace-down focus=false; }
+    Super+Shift+Page_Up hotkey-overlay-title="Window: Send to workspace left" { move-window-to-workspace-up focus=false; }
+    Super+Shift+WheelScrollDown cooldown-ms=150 { move-window-to-workspace-down focus=false; }
+    Super+Shift+WheelScrollUp cooldown-ms=150 { move-window-to-workspace-up focus=false; }
+    Super+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Super+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+
+    // Scratchpad (niri named workspace)
+    Super+S hotkey-overlay-title="Workspace: Toggle scratchpad" { spawn-sh "$HOME/.config/niri/scripts/toggle-scratchpad.sh"; }
+    Ctrl+Super+S { spawn-sh "$HOME/.config/niri/scripts/toggle-scratchpad.sh"; }
+    Super+Alt+S hotkey-overlay-title="Window: Send to scratchpad" { move-window-to-workspace "scratchpad" focus=false; }
+
+    // ------------------------------------------------------------------
+    // Session
+    // ------------------------------------------------------------------
+    Super+L hotkey-overlay-title="Session: Lock" { spawn-sh "$HOME/.config/niri/scripts/lock.sh"; }
+    Super+Shift+L allow-when-locked=true hotkey-overlay-title="Session: Sleep" { spawn-sh "systemctl suspend || loginctl suspend"; }
+    Ctrl+Super+Shift+Alt+Delete hotkey-overlay-title="Session: Shut down" { spawn-sh "systemctl poweroff || loginctl poweroff"; }
+
+    // ------------------------------------------------------------------
+    // Apps
+    // ------------------------------------------------------------------
+    Super+Return hotkey-overlay-title="App: Terminal" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
+    Super+T { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
+    Ctrl+Alt+T { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
+    Super+E hotkey-overlay-title="App: File manager" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'dolphin' 'nautilus' 'nemo' 'thunar' 'kitty -1 fish -c yazi'"; }
+    Super+W hotkey-overlay-title="App: Browser" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'google-chrome-stable' 'zen-browser' 'firefox' 'brave' 'chromium' 'microsoft-edge-stable' 'opera' 'librewolf'"; }
+    Super+C hotkey-overlay-title="App: Code editor" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'windsurf' 'antigravity' 'code' 'codium' 'cursor' 'zed' 'zedit' 'zeditor' 'kate' 'gnome-text-editor' 'emacs' 'command -v nvim && kitty -1 nvim' 'command -v micro && kitty -1 micro'"; }
+    Ctrl+Super+Shift+Alt+W hotkey-overlay-title="App: Office software" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'wps' 'onlyoffice-desktopeditors' 'libreoffice'"; }
+    Super+X hotkey-overlay-title="App: Text editor" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'kate' 'gnome-text-editor' 'emacs'"; }
+    Ctrl+Super+V hotkey-overlay-title="App: Volume mixer" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'pavucontrol-qt' 'pavucontrol'"; }
+    Super+I hotkey-overlay-title="App: Settings app" { spawn-sh "XDG_CURRENT_DESKTOP=gnome $HOME/.config/niri/scripts/launch_first_available.sh 'qs -p ~/.config/quickshell/ii/settings.qml' 'systemsettings' 'gnome-control-center' 'better-control'"; }
+    Ctrl+Shift+Escape hotkey-overlay-title="App: Task manager" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'gnome-system-monitor' 'plasma-systemmonitor --page-name Processes' 'command -v btop && kitty -1 fish -c btop'"; }
+
+    // ------------------------------------------------------------------
+    // Test notifications (hidden from cheatsheet)
+    // ------------------------------------------------------------------
+    Super+Alt+Equal hotkey-overlay-title=null { spawn "notify-send" "Urgent notification" "Ah hell no" "-u" "critical" "-a" "Niri keybind"; }
+}

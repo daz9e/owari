@@ -1,0 +1,11 @@
+// Niri border colors. Overwritten by matugen when the wallpaper changes.
+// Initial values match the default end4 Material dark palette.
+layout {
+    border {
+        on
+        width 1
+        active-color "#44464f77"
+        inactive-color "#1a1b2033"
+        urgent-color "#ffb4abaa"
+    }
+}

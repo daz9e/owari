@@ -1,0 +1,366 @@
+include "colors.kdl"
+include "binds.kdl"
+include optional=true "custom.kdl"
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+environment {
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_QPA_PLATFORMTHEME "kde"
+    XDG_MENU_PREFIX "plasma-"
+}
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        numlock
+        repeat-delay 250
+        repeat-rate 35
+    }
+
+    touchpad {
+        tap
+        dwt
+        click-method "clickfinger"
+        scroll-factor 0.7
+        natural-scroll
+    }
+
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+layout {
+    gaps 4
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    focus-ring {
+        off
+    }
+
+    border {
+        on
+        width 1
+        active-color "#44464f77"
+        inactive-color "#1a1b2033"
+        urgent-color "#ffb4abaa"
+    }
+
+    shadow {
+        on
+        softness 20
+        spread 2
+        offset x=0 y=2
+        color "#00000020"
+        draw-behind-window true
+    }
+
+    insert-hint {
+        on
+        color "#afc6ff55"
+    }
+}
+
+animations {
+    window-open {
+        duration-ms 250
+        curve "cubic-bezier" 0.05 0.7 0.1 1
+    }
+    window-close {
+        duration-ms 200
+        curve "cubic-bezier" 0.05 0.7 0.1 1
+    }
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+    }
+    config-notification-open-close {
+        spring damping-ratio=0.6 stiffness=1000 epsilon=0.001
+    }
+    screenshot-ui-open {
+        duration-ms 200
+        curve "ease-out-quad"
+    }
+    recent-windows-close {
+        duration-ms 200
+        curve "ease-out-quad"
+    }
+}
+
+blur {
+    passes 3
+    offset 3.0
+    noise 0.02
+    saturation 1.5
+}
+
+overview {
+    zoom 0.5
+    backdrop-color "#121318"
+    workspace-shadow {
+        on
+        softness 40
+        spread 10
+        offset x=0 y=10
+        color "#00000050"
+    }
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// Static workspace set mirroring end4's 10 workspaces, plus a scratchpad.
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+workspace "10"
+workspace "scratchpad" {
+    layout {
+        gaps 30
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Window rules
+// ---------------------------------------------------------------------------
+
+// Rounded corners everywhere, matching the Material 3 look of end4.
+window-rule {
+    geometry-corner-radius 18
+    clip-to-geometry true
+}
+
+// No shadows around tiled windows (same as end4's `no_shadow` rule for
+// non-floating windows).
+window-rule {
+    match is-floating=false
+    shadow {
+        off
+    }
+}
+
+// Window backgrounds are not blurred (end4 disables window blur).
+window-rule {
+    background-effect {
+        blur false
+        xray false
+    }
+}
+
+// Floating dialogs and utility windows
+window-rule {
+    match title="^(Open File)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(Select a File)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(Choose wallpaper)(.*)$"
+    open-floating true
+    default-column-width { proportion 0.60; }
+    default-window-height { proportion 0.65; }
+}
+window-rule {
+    match title="^(Open Folder)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(Select the mod file to import)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(Save As)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(Library)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="^(File Upload)(.*)$"
+    open-floating true
+}
+window-rule {
+    match title="(.*)(wants to save)$"
+    open-floating true
+}
+window-rule {
+    match title="(.*)(wants to open)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(blueberry\\.py)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(guifetch)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(pavucontrol)$"
+    open-floating true
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.45; }
+}
+window-rule {
+    match app-id="^(org.pulseaudio.pavucontrol)$"
+    open-floating true
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.45; }
+}
+window-rule {
+    match app-id="^(nm-connection-editor)$"
+    open-floating true
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.45; }
+}
+window-rule {
+    match app-id=".*plasmawindowed.*"
+    open-floating true
+}
+window-rule {
+    match app-id="kcm_.*"
+    open-floating true
+}
+window-rule {
+    match app-id=".*bluedevilwizard"
+    open-floating true
+}
+window-rule {
+    match title=".*Welcome"
+    open-floating true
+}
+window-rule {
+    match title="^(illogical-impulse Settings)$"
+    open-floating true
+}
+window-rule {
+    match title=".*Shell conflicts.*"
+    open-floating true
+}
+window-rule {
+    match app-id="org.freedesktop.impl.portal.desktop.kde"
+    open-floating true
+    default-column-width { proportion 0.60; }
+    default-window-height { proportion 0.65; }
+}
+window-rule {
+    match app-id="^(Zotero)$"
+    open-floating true
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.45; }
+}
+
+// kde-material-you-colors helper window
+window-rule {
+    match app-id="^(plasma-changeicons)$"
+    open-floating true
+    open-focused false
+}
+
+// Dolphin copy progress
+window-rule {
+    match title="^(Copying — Dolphin)$"
+    open-floating true
+    default-floating-position x=40 y=80 relative-to="top-left"
+}
+
+// Warp should stay tiled
+window-rule {
+    match app-id="^dev\\.warp\\.Warp$"
+    open-floating false
+}
+
+// Picture-in-Picture
+window-rule {
+    match title="^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$"
+    open-floating true
+    default-column-width { proportion 0.25; }
+    default-window-height { proportion 0.25; }
+    default-floating-position x=0 y=0 relative-to="bottom-right"
+}
+
+// Screen sharing indicator
+window-rule {
+    match title=".*is sharing (a window|your screen).*"
+    open-floating true
+    default-floating-position x=0 y=12 relative-to="bottom"
+}
+
+// ---------------------------------------------------------------------------
+// Layer rules (Quickshell shell surfaces)
+// ---------------------------------------------------------------------------
+
+// Blur behind the translucent Quickshell surfaces using the wallpaper xray
+// effect (same visual result as end4's Hyprland layer rules).
+// Quickshell surfaces request their own blur region through the
+// ext-background-effect-v1 protocol (Quickshell.Wayland.BackgroundEffect),
+// so their blur follows the actual panel shapes instead of the full window.
+// Do not force blur=true here: that would blur the transparent parts of the
+// layer surfaces (window margins, full-screen overlays, etc.).
+
+// Opaque launcher surfaces
+layer-rule {
+    match namespace="^(gtk4-layer-shell|gtk-layer-shell|launcher)$"
+    background-effect {
+        xray true
+        blur true
+        noise 0.05
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Startup
+// ---------------------------------------------------------------------------
+
+spawn-sh-at-startup "pgrep -f 'geoclue-2.0/demos/agent' >/dev/null || $HOME/.config/niri/scripts/start_geoclue_agent.sh"
+spawn-sh-at-startup "sleep 0.4; qs -c ii >/dev/null 2>&1 &"
+spawn-sh-at-startup "[ -x ${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/video-wallpaper/__restore_video_wallpaper.sh ] && ${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/video-wallpaper/__restore_video_wallpaper.sh"
+spawn-sh-at-startup "gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 || true"
+spawn-sh-at-startup "swayidle -w -f $HOME/.config/niri/swayidle.conf >/dev/null 2>&1 &"
+spawn-sh-at-startup "dbus-update-activation-environment --all >/dev/null 2>&1 || true"
+spawn-sh-at-startup "sleep 1; dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1 || true"
+spawn-sh-at-startup "command -v easyeffects >/dev/null 2>&1 && easyeffects --hide-window --service-mode >/dev/null 2>&1 &"
+spawn-sh-at-startup "wl-paste --type text --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"
+spawn-sh-at-startup "wl-paste --type image --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"

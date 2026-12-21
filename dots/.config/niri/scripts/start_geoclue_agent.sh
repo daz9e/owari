@@ -12,6 +12,8 @@ AGENT_PATHS=(
   /usr/lib/geoclue-2.0/demos/agent
   "$HOME/.nix-profile/libexec/geoclue-2.0/demos/agent"
   "$HOME/.nix-profile/lib/geoclue-2.0/demos/agent"
+  "/etc/profiles/per-user/$(id -un)/libexec/geoclue-2.0/demos/agent"
+  "/etc/profiles/per-user/$(id -un)/lib/geoclue-2.0/demos/agent"
   /run/current-system/sw/libexec/geoclue-2.0/demos/agent
 )
 
