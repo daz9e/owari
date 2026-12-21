@@ -12,8 +12,10 @@ import qs.modules.dictation
  * Voice dictation state machine: idle -> recording -> transcribing -> done -> idle.
  * Recording captures the default microphone to a 16 kHz mono WAV via
  * scripts/dictation/record.py, which also streams the live input level.
- * Transcription runs `dictation.transcribeCommand <wav>` (GigaAM v4 by default),
- * then the text is typed into the focused window (wtype) or copied.
+ * Transcription runs scripts/dictation/transcribe.py (onnx-asr, GigaAM v4 by
+ * default) with the Python from $ILLOGICAL_IMPULSE_DICTATION_PYTHON (nix:
+ * end4.dictation.enable), or `dictation.transcribeCommand <wav>` if set.
+ * The text is then typed into the focused window (wtype) or copied.
  */
 Singleton {
     id: root
@@ -32,6 +34,9 @@ Singleton {
     property real _rawLevel: 0
 
     readonly property string recordScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/dictation/record.py`)
+    readonly property string transcribeScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/dictation/transcribe.py`)
+    readonly property string sttPython: Quickshell.env("ILLOGICAL_IMPULSE_DICTATION_PYTHON") ?? ""
+    readonly property string customTranscribeCommand: Config.options.dictation.transcribeCommand.trim()
     readonly property string recordingPath: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/quickshell-dictation/recording.wav`
     // Last finished recording, input for transcription
     property string lastRecording: ""
@@ -97,6 +102,10 @@ Singleton {
     }
 
     function transcribe(path) {
+        if (root.customTranscribeCommand.length === 0 && root.sttPython.length === 0) {
+            root.fail(Translation.tr("Speech recognition is not installed (end4.dictation.enable)"));
+            return;
+        }
         transcriber.cancelled = false;
         transcriber.audioPath = path;
         transcriber.running = true;
@@ -194,7 +203,9 @@ Singleton {
         property bool cancelled: false
         property string audioPath: ""
 
-        command: ["bash", "-c", `${Config.options.dictation.transcribeCommand} "$1"`, "_", audioPath]
+        command: root.customTranscribeCommand.length > 0
+            ? ["bash", "-c", `${root.customTranscribeCommand} "$1"`, "_", audioPath]
+            : [root.sttPython, root.transcribeScript, "--model", Config.options.dictation.model, audioPath]
         stdout: StdioCollector {
             id: transcriberOutput
         }

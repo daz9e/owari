@@ -464,8 +464,9 @@ Singleton {
                 property bool enable: true
                 property string animation: "bars" // "wave" | "bars" | "shapes"
                 property bool simulateInput: false // Fake voice level instead of the microphone (development)
-                // Gets the 16 kHz mono WAV path appended, prints the text to stdout
-                property string transcribeCommand: "~/Projects/gigaam-stt/gigaam-stt file"
+                property string model: "gigaam-v4-e2e-ctc" // Any onnx-asr model name
+                // Overrides the built-in recognizer: gets the 16 kHz mono WAV path appended, prints the text
+                property string transcribeCommand: ""
                 property string output: "type" // "type" (into the focused window) | "clipboard"
             }
 
