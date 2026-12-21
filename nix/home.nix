@@ -208,6 +208,10 @@ in
     "swaylock/config".source = ../dots-extra/swaylock/config;
   };
 
+  # The *-venv.sh scripts fall back to this path when ILLOGICAL_IMPULSE_VIRTUAL_ENV
+  # is unset (e.g. qs started outside the systemd user environment).
+  xdg.stateFile."quickshell/.venv".source = pythonEnv;
+
   xdg.dataFile = {
     "icons/illogical-impulse.svg".source = dotsData + "/icons/illogical-impulse.svg";
     "konsole/Profile 1.profile".source = dotsData + "/konsole/Profile 1.profile";
