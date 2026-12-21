@@ -33,6 +33,7 @@
       packages = forAllSystems (pkgs: {
         quickshell-end4 = pkgs.callPackage ./nix/quickshell.nix { };
         end4-python-env = pkgs.callPackage ./nix/python-env.nix { };
+        end4-dictation-env = pkgs.callPackage ./nix/dictation-env.nix { };
         default = pkgs.callPackage ./nix/quickshell.nix { };
       });
 

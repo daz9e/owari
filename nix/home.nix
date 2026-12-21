@@ -20,6 +20,8 @@ let
   };
 in
 {
+  imports = [ ./dictation.nix ];
+
   programs.home-manager.enable = lib.mkDefault true;
 
   home.stateVersion = lib.mkDefault "25.11";
