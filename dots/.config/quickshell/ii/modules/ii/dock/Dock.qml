@@ -36,7 +36,18 @@ Scope { // Scope
             exclusiveZone: root.pinned ? implicitHeight - (Appearance.sizes.hyprlandGapsOut) - (Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut) : 0
 
             implicitWidth: dockBackground.implicitWidth
-            BackgroundEffect.blurRegion: Region { item: dockVisualBackground; radius: dockVisualBackground.radius }
+            // Explicit geometry: the background moves with dockMouseArea on reveal, which Region.item does not follow
+            BackgroundEffect.blurRegion: Region {
+                readonly property point pos: {
+                    dockMouseArea.x; dockMouseArea.y; dockVisualBackground.x; dockVisualBackground.y;
+                    return dockVisualBackground.mapToItem(null, 0, 0);
+                }
+                x: pos.x
+                y: pos.y
+                width: dockVisualBackground.width
+                height: dockVisualBackground.height
+                radius: dockVisualBackground.radius
+            }
             WlrLayershell.namespace: "quickshell:dock"
             color: "transparent"
 
@@ -127,7 +138,7 @@ Scope { // Scope
                             DockSeparator {}
                             DockButton {
                                 Layout.fillHeight: true
-                                onClicked: GlobalStates.overviewOpen = !GlobalStates.overviewOpen
+                                onClicked: Compositor.toggleOverview()
                                 topInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
                                 bottomInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
                                 contentItem: MaterialSymbol {
