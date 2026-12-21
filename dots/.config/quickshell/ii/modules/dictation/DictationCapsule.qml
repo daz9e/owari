@@ -25,6 +25,7 @@ Item {
     property real level: Dictation.level
     property int elapsedSeconds: Dictation.elapsedSeconds
     property string animation: Dictation.animation
+    property bool nearLimit: Dictation.nearLimit
     signal closed
     signal clicked
 
@@ -255,7 +256,7 @@ Item {
             }
             opacity: root.reveal * dim
             text: root.formatTime(root.elapsedSeconds)
-            color: Appearance.colors.colOnSurfaceVariant
+            color: root.nearLimit ? Appearance.colors.colError : Appearance.colors.colOnSurfaceVariant
             font {
                 family: Appearance.font.family.numbers
                 variableAxes: Appearance.font.variableAxes.numbers

@@ -466,9 +466,20 @@ Singleton {
                 property bool simulateInput: false // Fake voice level instead of the microphone (development)
                 property string model: "nemo-parakeet-tdt-0.6b-v3" // From defaults/dictation/models.json, or any onnx-asr model name
                 property string modelsPath: "" // Empty: ~/.local/share/illogical-impulse/dictation/models
+                property string modelPath: "" // Folder with your own model, used instead of `model`
+                property string quantization: "int8" // "int8" | "fp16" | "" (full precision)
+                property bool autoDownload: true // Download the selected model when the shell starts
+                property string language: "auto" // Language code, for models that let you choose
                 // Overrides the built-in recognizer: gets the 16 kHz mono WAV path appended, prints the text
                 property string transcribeCommand: ""
                 property string output: "type" // "type" (into the focused window) | "clipboard"
+                property bool cancelWithEsc: true // Takes keyboard focus while recording
+                property int maxMinutes: 10 // Stop recording and transcribe after this long, 0: no limit
+                property bool keepLastRecording: false // In $XDG_RUNTIME_DIR/quickshell-dictation, to debug recognition
+                property JsonObject pushToTalk: JsonObject {
+                    property bool enable: false // Hold the key to talk, tap it to toggle. Needs the input group
+                    property int keyCode: 100 // linux/input-event-codes.h: 100 right Alt, 97 right Ctrl, 126 right Super
+                }
             }
 
             property JsonObject musicRecognition: JsonObject {

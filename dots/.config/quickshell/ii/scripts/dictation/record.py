@@ -32,6 +32,7 @@ def main() -> int:
         print("usage: record.py OUTPUT.wav", file=sys.stderr)
         return 2
     out_path = sys.argv[1]
+    os.umask(0o077)  # recordings are private
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
 
     rec = subprocess.Popen(

@@ -23,6 +23,7 @@ DictationCapsule {
     phase: "recording"
     level: fakeLevel.level
     elapsedSeconds: 0
+    nearLimit: false
 
     function restartLoop() {
         phase = "recording";
