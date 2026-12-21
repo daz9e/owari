@@ -26,6 +26,7 @@ Canvas {
     property real _offset: 0
     property real _amp: 0
     property real _proc: 0
+    property real _scroll: 1
     property real _time: 0
     property real _sweepStart: 0
 
@@ -50,8 +51,9 @@ Canvas {
             const target = (root.active || root.processing) ? 1 : 0;
             root._amp += (target - root._amp) * (1 - Math.exp(-dt * 10));
             root._proc += ((root.processing ? 1 : 0) - root._proc) * (1 - Math.exp(-dt * 6));
-            // Scrolling slows to a stop while processing
-            root._offset += dt / root.secondsPerBar * root.step * (1 - root._proc);
+            // Scrolling slows to a stop after recording and stays stopped until closed
+            root._scroll += ((root.active ? 1 : 0) - root._scroll) * (1 - Math.exp(-dt * 6));
+            root._offset += dt / root.secondsPerBar * root.step * root._scroll;
             while (root._offset >= root.step) {
                 root._offset -= root.step;
                 root._samples.shift();
