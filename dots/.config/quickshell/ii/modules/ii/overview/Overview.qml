@@ -20,16 +20,19 @@ Scope {
         property bool monitorIsFocused: (Compositor.focusedMonitor?.id == monitor?.id)
         visible: GlobalStates.overviewOpen
 
-        // Blur only the rounded backgrounds, not the whole column bounding box
+        // Blur only the rounded search background. Explicit geometry: Region.item does not
+        // follow ancestor movement, and the search background moves when the bar resizes.
         BackgroundEffect.blurRegion: Region {
-            Region {
-                item: searchWidget.background
-                radius: searchWidget.background.radius
+            readonly property point pos: {
+                columnLayout.x; columnLayout.y; searchWidget.x; searchWidget.y;
+                searchWidget.background.x; searchWidget.background.y;
+                return searchWidget.background.mapToItem(null, 0, 0);
             }
-            Region {
-                item: overviewLoader.visible ? (overviewLoader.item?.background ?? null) : null
-                radius: overviewLoader.item?.background.radius ?? 0
-            }
+            x: pos.x
+            y: pos.y
+            width: searchWidget.background.width
+            height: searchWidget.background.height
+            radius: searchWidget.background.radius
         }
         WlrLayershell.namespace: "quickshell:overview"
         WlrLayershell.layer: WlrLayer.Top
@@ -97,16 +100,6 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 Synchronizer on searchingText {
                     property alias source: panelWindow.searchingText
-                }
-            }
-
-            Loader {
-                id: overviewLoader
-                anchors.horizontalCenter: parent.horizontalCenter
-                active: GlobalStates.overviewOpen && (Config?.options.overview.enable ?? true)
-                visible: (panelWindow.searchingText == "")
-                sourceComponent: OverviewWidget {
-                    screen: panelWindow.screen
                 }
             }
         }
