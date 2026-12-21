@@ -464,7 +464,8 @@ Singleton {
                 property bool enable: true
                 property string animation: "bars" // "wave" | "bars" | "shapes"
                 property bool simulateInput: false // Fake voice level instead of the microphone (development)
-                property string model: "gigaam-v4-e2e-ctc" // Any onnx-asr model name
+                property string model: "nemo-parakeet-tdt-0.6b-v3" // From defaults/dictation/models.json, or any onnx-asr model name
+                property string modelsPath: "" // Empty: ~/.local/share/illogical-impulse/dictation/models
                 // Overrides the built-in recognizer: gets the 16 kHz mono WAV path appended, prints the text
                 property string transcribeCommand: ""
                 property string output: "type" // "type" (into the focused window) | "clipboard"

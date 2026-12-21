@@ -9,9 +9,9 @@ in
     type = lib.types.bool;
     default = true;
     description = ''
-      Local voice dictation in the shell: speech recognition with GigaAM v4 on
+      Local voice dictation in the shell: speech recognition with onnx-asr on
       ONNX Runtime (CPU). Adds ~770 MiB of Python/ONNX Runtime to the closure;
-      the model itself (~250 MB) is downloaded to ~/.cache/huggingface on first use.
+      models are kept in ~/.local/share/illogical-impulse/dictation/models.
     '';
   };
 

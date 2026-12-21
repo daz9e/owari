@@ -12,8 +12,8 @@ let
   });
 in
 # Python for scripts/dictation/transcribe.py: local speech recognition on the
-# CPU. Models are downloaded from Hugging Face on first use into
-# ~/.cache/huggingface, not into the store.
+# CPU. Models are downloaded from Hugging Face by scripts/dictation/models.py
+# into the user's data folder, not into the store.
 pkgs.python3.withPackages (ps: [
   onnx-asr
   ps.onnxruntime

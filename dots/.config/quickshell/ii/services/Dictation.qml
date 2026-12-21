@@ -12,9 +12,9 @@ import qs.modules.dictation
  * Voice dictation state machine: idle -> recording -> transcribing -> done -> idle.
  * Recording captures the default microphone to a 16 kHz mono WAV via
  * scripts/dictation/record.py, which also streams the live input level.
- * Transcription runs scripts/dictation/transcribe.py (onnx-asr, GigaAM v4 by
- * default) with the Python from $ILLOGICAL_IMPULSE_DICTATION_PYTHON (nix:
- * end4.dictation.enable), or `dictation.transcribeCommand <wav>` if set.
+ * Transcription runs scripts/dictation/transcribe.py (onnx-asr, models from
+ * `modelsDir`, managed by scripts/dictation/models.py) with the Python from
+ * $ILLOGICAL_IMPULSE_DICTATION_PYTHON (nix: end4.dictation.enable), or `dictation.transcribeCommand <wav>` if set.
  * The text is then typed into the focused window (wtype) or copied.
  */
 Singleton {
@@ -35,6 +35,7 @@ Singleton {
 
     readonly property string recordScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/dictation/record.py`)
     readonly property string transcribeScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/dictation/transcribe.py`)
+    readonly property string modelsDir: Config.options.dictation.modelsPath.trim() || Directories.dictationModels
     readonly property string sttPython: Quickshell.env("ILLOGICAL_IMPULSE_DICTATION_PYTHON") ?? ""
     readonly property string customTranscribeCommand: Config.options.dictation.transcribeCommand.trim()
     readonly property string recordingPath: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/quickshell-dictation/recording.wav`
@@ -218,7 +219,7 @@ Singleton {
 
         command: root.customTranscribeCommand.length > 0
             ? ["bash", "-c", `${root.customTranscribeCommand} "$1"`, "_", audioPath]
-            : [root.sttPython, root.transcribeScript, "--model", Config.options.dictation.model, audioPath]
+            : [root.sttPython, root.transcribeScript, "--models-dir", root.modelsDir, "--model", Config.options.dictation.model, audioPath]
         stdout: StdioCollector {
             id: transcriberOutput
         }
@@ -228,6 +229,10 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             if (transcriber.cancelled || !root.transcribing)
                 return;
+            if (exitCode === 3 && root.customTranscribeCommand.length === 0) {
+                root.fail(Translation.tr("The speech recognition model is not downloaded"));
+                return;
+            }
             if (exitCode !== 0) {
                 console.warn("[Dictation] transcription failed:", transcriberErrors.text);
                 root.fail(Translation.tr("Transcription failed"));
