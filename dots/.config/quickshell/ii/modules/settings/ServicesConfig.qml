@@ -4,7 +4,6 @@ import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.modules.dictation
 
 ContentPage {
     forceWidth: true
@@ -54,61 +53,7 @@ ContentPage {
         }
     }
 
-    ContentSection {
-        icon: "mic"
-        title: Translation.tr("Voice dictation")
-
-        ConfigSwitch {
-            text: Translation.tr("Enable")
-            checked: Config.options.dictation.enable
-            onCheckedChanged: {
-                Config.options.dictation.enable = checked;
-            }
-        }
-
-        ContentSubsection {
-            title: Translation.tr("Animation")
-
-            ConfigSelectionArray {
-                currentValue: Config.options.dictation.animation
-                onSelected: newValue => {
-                    Config.options.dictation.animation = newValue;
-                }
-                options: [
-                    {
-                        displayName: Translation.tr("Bars"),
-                        icon: "graphic_eq",
-                        value: "bars"
-                    },
-                    {
-                        displayName: Translation.tr("Shapes"),
-                        icon: "interests",
-                        value: "shapes"
-                    },
-                    {
-                        displayName: Translation.tr("Wave"),
-                        icon: "airwave",
-                        value: "wave"
-                    },
-                ]
-            }
-
-            DictationPreview {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 6
-                Layout.bottomMargin: 6
-                animation: Config.options.dictation.animation
-            }
-
-            RippleButtonWithIcon {
-                Layout.alignment: Qt.AlignHCenter
-                buttonRadius: Appearance.rounding.full
-                materialIcon: "play_arrow"
-                mainText: Translation.tr("Try on screen")
-                onClicked: Quickshell.execDetached(["qs", "-c", "ii", "ipc", "call", "dictation", "toggle"])
-            }
-        }
-    }
+    DictationConfig {}
 
     ContentSection {
         icon: "cell_tower"
