@@ -2,7 +2,7 @@
 let
   cfg = config.end4.dictation;
   dictationPython = pkgs.callPackage ./dictation-env.nix { };
-  env.ILLOGICAL_IMPULSE_DICTATION_PYTHON = "${dictationPython}/bin/python3";
+  env.OWARI_DICTATION_PYTHON = "${dictationPython}/bin/python3";
 in
 {
   options.end4.dictation.enable = lib.mkOption {
@@ -11,7 +11,7 @@ in
     description = ''
       Local voice dictation in the shell: speech recognition with onnx-asr on
       ONNX Runtime (CPU). Adds ~770 MiB of Python/ONNX Runtime to the closure;
-      models are kept in ~/.local/share/illogical-impulse/dictation/models.
+      models are kept in ~/.local/share/owari/dictation/models.
     '';
   };
 

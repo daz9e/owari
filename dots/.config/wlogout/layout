@@ -1,6 +1,6 @@
 {
     "label" : "lock",
-    "action" : "qs -c ii ipc call lock activate || swaylock -f",
+    "action" : "qs -c owari ipc call lock activate || swaylock -f",
     "text" : "lock",
     "keybind" : "l"
 }

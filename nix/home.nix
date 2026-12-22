@@ -10,7 +10,7 @@ let
   # Environment shared between login sessions and systemd user units so
   # niri-spawned programs and user services see the same setup.
   sessionEnv = {
-    ILLOGICAL_IMPULSE_VIRTUAL_ENV = "${pythonEnv}";
+    OWARI_VIRTUAL_ENV = "${pythonEnv}";
     GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
     QT_QPA_PLATFORM = "wayland;xcb";
@@ -210,7 +210,7 @@ in
     "swaylock/config".source = ../dots-extra/swaylock/config;
   };
 
-  # The *-venv.sh scripts fall back to this path when ILLOGICAL_IMPULSE_VIRTUAL_ENV
+  # The *-venv.sh scripts fall back to this path when OWARI_VIRTUAL_ENV
   # is unset (e.g. qs started outside the systemd user environment).
   xdg.stateFile."quickshell/.venv".source = pythonEnv;
 

@@ -270,7 +270,7 @@ window-rule {
     open-floating true
 }
 window-rule {
-    match title="^(illogical-impulse Settings)$"
+    match title="^(Owari Settings)$"
     open-floating true
 }
 window-rule {
@@ -353,15 +353,15 @@ layer-rule {
 // ---------------------------------------------------------------------------
 
 spawn-sh-at-startup "pgrep -f 'geoclue-2.0/demos/agent' >/dev/null || $HOME/.config/niri/scripts/start_geoclue_agent.sh"
-spawn-sh-at-startup "sleep 0.4; qs -c ii >/dev/null 2>&1 &"
+spawn-sh-at-startup "sleep 0.4; qs -c owari >/dev/null 2>&1 &"
 spawn-sh-at-startup "[ -x ${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/video-wallpaper/__restore_video_wallpaper.sh ] && ${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/video-wallpaper/__restore_video_wallpaper.sh"
 spawn-sh-at-startup "gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 || true"
 spawn-sh-at-startup "swayidle -w -f $HOME/.config/niri/swayidle.conf >/dev/null 2>&1 &"
 spawn-sh-at-startup "dbus-update-activation-environment --all >/dev/null 2>&1 || true"
 spawn-sh-at-startup "sleep 1; dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1 || true"
 spawn-sh-at-startup "command -v easyeffects >/dev/null 2>&1 && easyeffects --hide-window --service-mode >/dev/null 2>&1 &"
-spawn-sh-at-startup "wl-paste --type text --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"
-spawn-sh-at-startup "wl-paste --type image --watch sh -c 'cliphist store && qs -c ii ipc call cliphistService update' >/dev/null 2>&1 &"
+spawn-sh-at-startup "wl-paste --type text --watch sh -c 'cliphist store && qs -c owari ipc call cliphistService update' >/dev/null 2>&1 &"
+spawn-sh-at-startup "wl-paste --type image --watch sh -c 'cliphist store && qs -c owari ipc call cliphistService update' >/dev/null 2>&1 &"
 
 // Local override last so custom.kdl input/xkb settings win over the defaults above.
 include optional=true "custom.kdl"

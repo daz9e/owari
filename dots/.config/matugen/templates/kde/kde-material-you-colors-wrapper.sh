@@ -46,6 +46,6 @@ esac
 if ! command -v kde-material-you-colors >/dev/null 2>&1; then
     exit 0
 fi
-source "$(eval echo "${ILLOGICAL_IMPULSE_VIRTUAL_ENV:-${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/.venv}")/bin/activate"
+source "$(eval echo "${OWARI_VIRTUAL_ENV:-${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/.venv}")/bin/activate"
 kde-material-you-colors "$mode_flag" --color "$color" -sv "$sv_num"
 deactivate

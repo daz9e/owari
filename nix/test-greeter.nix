@@ -60,12 +60,12 @@ pkgs.testers.runNixOSTest {
 
     # Theme sync
     machine.succeed(
-        "su alice -c 'mkdir -p ~/.config/illogical-impulse ~/.local/state/quickshell/user/generated; "
+        "su alice -c 'mkdir -p ~/.config/owari ~/.local/state/quickshell/user/generated; "
         "magick -size 64x64 xc:orange ~/wall.png; "
         "echo \"{\\\"primary_container\\\":\\\"#7a3e00\\\",\\\"on_primary_container\\\":\\\"#ffdcc4\\\"}\" > ~/.local/state/quickshell/user/generated/colors.json; "
-        "echo \"{\\\"background\\\":{\\\"wallpaperPath\\\":\\\"/home/alice/wall.png\\\"},\\\"secret\\\":1}\" > ~/.config/illogical-impulse/config.json'"
+        "echo \"{\\\"background\\\":{\\\"wallpaperPath\\\":\\\"/home/alice/wall.png\\\"},\\\"secret\\\":1}\" > ~/.config/owari/config.json'"
     )
-    machine.wait_until_succeeds("test -s /var/lib/end4-greeter/theme/config/illogical-impulse/config.json", timeout=20)
+    machine.wait_until_succeeds("test -s /var/lib/end4-greeter/theme/config/owari/config.json", timeout=20)
     machine.succeed("test -s /var/lib/end4-greeter/theme/wallpaper.jpg")
     machine.fail("grep -r secret /var/lib/end4-greeter/theme/config")
 

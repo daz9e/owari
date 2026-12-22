@@ -7,7 +7,7 @@ let
 
   niri = lib.getExe' cfg.niriPackage "niri";
   quickshellEnd4 = pkgs.callPackage ./quickshell.nix { };
-  shellDir = "${../dots/.config/quickshell}/ii";
+  shellDir = "${../dots/.config/quickshell}/owari";
 
   # When the greeter exits, for whatever reason, niri has to go too: greetd then
   # starts the session, or brings the greeter back if it crashed.
@@ -55,10 +55,10 @@ let
     export XDG_DATA_HOME=$HOME/data
     export XDG_CONFIG_HOME=${stateDir}/theme/config
     export XDG_STATE_HOME=${stateDir}/theme/state
-    export END4_GREETER_LAST_USER=$HOME/last-user
+    export OWARI_GREETER_LAST_USER=$HOME/last-user
     # greetd joins the arguments with spaces and runs them in a shell
-    export END4_GREETER_SESSION=${lib.escapeShellArg (builtins.toJSON (map lib.escapeShellArg cfg.sessionCommand))}
-    export END4_XKB_BASE_LST=${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.lst
+    export OWARI_GREETER_SESSION=${lib.escapeShellArg (builtins.toJSON (map lib.escapeShellArg cfg.sessionCommand))}
+    export OWARI_XKB_BASE_LST=${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.lst
     # greetd would send the output to the tty; read it with: journalctl -t end4-greeter
     exec ${pkgs.systemd}/bin/systemd-cat -t end4-greeter ${niri} -c ${niriConfig} -- ${runGreeter}
   '';
@@ -70,11 +70,11 @@ let
     runtimeInputs = with pkgs; [ coreutils jq imagemagick ];
     text = ''
       umask 022
-      config="''${XDG_CONFIG_HOME:-$HOME/.config}/illogical-impulse/config.json"
+      config="''${XDG_CONFIG_HOME:-$HOME/.config}/owari/config.json"
       colors="''${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/generated/colors.json"
       out=${stateDir}/theme
 
-      mkdir -p "$out/config/illogical-impulse" "$out/state/quickshell/user/generated"
+      mkdir -p "$out/config/owari" "$out/state/quickshell/user/generated"
 
       if [ -r "$colors" ]; then
         cp "$colors" "$out/state/quickshell/user/generated/colors.json.tmp"
@@ -94,8 +94,8 @@ let
         background: { wallpaperPath: $wallpaper },
         language: { ui: (.language.ui // "auto") },
         time: ((.time // {}) | with_entries(select(.key | test("ormat$"))))
-      }' "$config" > "$out/config/illogical-impulse/config.json.tmp"
-      mv "$out/config/illogical-impulse/config.json"{.tmp,}
+      }' "$config" > "$out/config/owari/config.json.tmp"
+      mv "$out/config/owari/config.json"{.tmp,}
     '';
   };
 in
@@ -158,7 +158,7 @@ in
         unitConfig.ConditionUser = username;
         pathConfig.PathChanged = [
           "%S/quickshell/user/generated/colors.json"
-          "%E/illogical-impulse/config.json"
+          "%E/owari/config.json"
         ];
       };
     };
