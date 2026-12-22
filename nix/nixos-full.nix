@@ -18,12 +18,21 @@ in
   };
 
   config = lib.mkMerge [
-    { owari.username = lib.mkDefault "daze"; }
+    {
+      assertions = [
+        {
+          assertion = cfg.enableHomeManager -> cfg.username != null;
+          message = "Set owari.username to your user name, or set owari.enableHomeManager to false.";
+        }
+      ];
+    }
     (lib.mkIf cfg.enableHomeManager {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = lib.mkDefault "owari-backup";
-      home-manager.users.${cfg.username}.imports = [ ./home.nix ];
+      home-manager.users = lib.mkIf (cfg.username != null) {
+        ${cfg.username}.imports = [ ./home.nix ];
+      };
     })
   ];
 }

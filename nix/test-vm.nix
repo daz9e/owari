@@ -4,18 +4,18 @@
     "${modulesPath}/virtualisation/qemu-vm.nix"
   ];
 
-  owari.username = "daze";
+  owari.username = "demo";
 
-  users.users.daze = {
+  users.users.demo = {
     isNormalUser = true;
     uid = 1000;
     extraGroups = [ "wheel" "video" "audio" "input" "uinput" "networkmanager" "dialout" ];
-    initialPassword = "daze";
+    initialPassword = "demo";
   };
 
   security.sudo.wheelNeedsPassword = false;
 
-  services.getty.autologinUser = "daze";
+  services.getty.autologinUser = "demo";
 
   virtualisation = {
     memorySize = 4096;
