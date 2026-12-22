@@ -19,7 +19,7 @@ Scope {
     readonly property real osdWidth: Appearance.sizes.osdWidth
     readonly property real widgetWidth: Appearance.sizes.mediaControlsWidth
     readonly property real widgetHeight: Appearance.sizes.mediaControlsHeight
-    property real popupRounding: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+    property real popupRounding: Appearance.rounding.screenRounding - Appearance.sizes.gapsOut + 1
     property list<real> visualizerPoints: []
 
     function filterDuplicatePlayers(players) {
@@ -147,8 +147,8 @@ Scope {
                             return Qt.AlignRight;
                         return Qt.AlignHCenter;
                     }
-                    Layout.leftMargin: Appearance.sizes.hyprlandGapsOut
-                    Layout.rightMargin: Appearance.sizes.hyprlandGapsOut
+                    Layout.leftMargin: Appearance.sizes.gapsOut
+                    Layout.rightMargin: Appearance.sizes.gapsOut
                     visible: root.meaningfulPlayers.length === 0
                     implicitWidth: placeholderBackground.implicitWidth + Appearance.sizes.elevationMargin
                     implicitHeight: placeholderBackground.implicitHeight + Appearance.sizes.elevationMargin

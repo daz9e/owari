@@ -33,7 +33,7 @@ Scope { // Scope
                 right: true
             }
 
-            exclusiveZone: root.pinned ? implicitHeight - (Appearance.sizes.hyprlandGapsOut) - (Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut) : 0
+            exclusiveZone: root.pinned ? implicitHeight - (Appearance.sizes.gapsOut) - (Appearance.sizes.elevationMargin - Appearance.sizes.gapsOut) : 0
 
             implicitWidth: dockBackground.implicitWidth
             // Explicit geometry: the background moves with dockMouseArea on reveal, which Region.item does not follow
@@ -51,7 +51,7 @@ Scope { // Scope
             WlrLayershell.namespace: "quickshell:dock"
             color: "transparent"
 
-            implicitHeight: (Config.options?.dock.height ?? 70) + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut
+            implicitHeight: (Config.options?.dock.height ?? 70) + Appearance.sizes.elevationMargin + Appearance.sizes.gapsOut
 
             mask: Region {
                 item: dockMouseArea
@@ -86,7 +86,7 @@ Scope { // Scope
                         }
 
                         implicitWidth: dockRow.implicitWidth + 5 * 2
-                        height: parent.height - Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut
+                        height: parent.height - Appearance.sizes.elevationMargin - Appearance.sizes.gapsOut
 
                         StyledRectangularShadow {
                             target: dockVisualBackground
@@ -96,7 +96,7 @@ Scope { // Scope
                             property real margin: Appearance.sizes.elevationMargin
                             anchors.fill: parent
                             anchors.topMargin: Appearance.sizes.elevationMargin
-                            anchors.bottomMargin: Appearance.sizes.hyprlandGapsOut
+                            anchors.bottomMargin: Appearance.sizes.gapsOut
                             color: Appearance.colors.colLayer0
                             border.width: 1
                             border.color: Appearance.colors.colLayer0Border
@@ -112,7 +112,7 @@ Scope { // Scope
                             property real padding: 5
 
                             VerticalButtonGroup {
-                                Layout.topMargin: Appearance.sizes.hyprlandGapsOut // why does this work
+                                Layout.topMargin: Appearance.sizes.gapsOut // why does this work
                                 GroupButton {
                                     // Pin button
                                     baseWidth: 35
@@ -139,8 +139,8 @@ Scope { // Scope
                             DockButton {
                                 Layout.fillHeight: true
                                 onClicked: Compositor.toggleOverview()
-                                topInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
-                                bottomInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
+                                topInset: Appearance.sizes.gapsOut + dockRow.padding
+                                bottomInset: Appearance.sizes.gapsOut + dockRow.padding
                                 contentItem: MaterialSymbol {
                                     anchors.fill: parent
                                     horizontalAlignment: Text.AlignHCenter

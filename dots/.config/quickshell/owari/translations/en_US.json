@@ -2,7 +2,7 @@
   "Material cookie": "Material cookie",
   "Style: Blurred": "Style: Blurred",
   "Unknown device": "Unknown device",
-  "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Hyprland & Quickshell\" in the top-right corner": "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Hyprland & Quickshell\" in the top-right corner",
+  "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Niri & Quickshell\" in the top-right corner": "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Niri & Quickshell\" in the top-right corner",
   "No pending tasks": "No pending tasks",
   "Positioning": "Positioning",
   "Set temperature (randomness) of the model. Values range between 0 to 2 for Gemini, 0 to 1 for other models. Default is 0.5.": "Set temperature (randomness) of the model. Values range between 0 to 2 for Gemini, 0 to 1 for other models. Default is 0.5.",
@@ -334,7 +334,7 @@
   "Online via %1 | %2's model": "Online via %1 | %2's model",
   "Shell command": "Shell command",
   "Such regions could be images or parts of the screen that have some containment.\nMight not always be accurate.\nThis is done with an image processing algorithm run locally and no AI is used.": "Such regions could be images or parts of the screen that have some containment.\nMight not always be accurate.\nThis is done with an image processing algorithm run locally and no AI is used.",
-  "Reload Hyprland & Quickshell": "Reload Hyprland & Quickshell",
+  "Reload Niri & Quickshell": "Reload Niri & Quickshell",
   "Resources": "Resources",
   "Brightness": "Brightness",
   "Unknown": "Unknown",
@@ -613,5 +613,9 @@
   "Use varying shapes for password characters": "Use varying shapes for password characters",
   "Battery full": "Battery full",
   "Pin": "Pin",
-  "Unpin": "Unpin"
+  "Unpin": "Unpin",
+  "Credits": "Credits",
+  "Based on illogical-impulse by end-4": "Based on illogical-impulse by end-4",
+  "Original project": "Original project",
+  "Support the original author": "Support the original author"
 }

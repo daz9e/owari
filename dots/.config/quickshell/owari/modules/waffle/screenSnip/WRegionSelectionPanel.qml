@@ -57,8 +57,8 @@ PanelWindow {
     }
 
     // Hyprland stuff
-    readonly property var hyprlandMonitor: Compositor.monitorFor(screen)
-    readonly property real monitorScale: hyprlandMonitor.scale
+    readonly property var compositorMonitor: Compositor.monitorFor(screen)
+    readonly property real monitorScale: compositorMonitor.scale
     readonly property var windows: [...Compositor.windows].sort((a, b) => {
         // Sort floating=true windows before others
         if (a.floating === b.floating)

@@ -1,12 +1,12 @@
-function scaleWindow(hyprlandClient, maxWindowWidth, maxWindowHeight) {
-    const [width, height] = hyprlandClient.size;
+function scaleWindow(windowClient, maxWindowWidth, maxWindowHeight) {
+    const [width, height] = windowClient.size;
     const [xScale, yScale] = [maxWindowWidth / width, maxWindowHeight / height];
     const scale = Math.min(xScale, yScale);
     return Qt.size(width * scale, height * scale)
 }
 
-function arrangedClients(hyprlandClients, maxRowWidth, maxWindowWidth, maxWindowHeight) {
-    const count = hyprlandClients.length;
+function arrangedClients(windowClients, maxRowWidth, maxWindowWidth, maxWindowHeight) {
+    const count = windowClients.length;
     const resultLayout = [];
 
     var i = 0;
@@ -16,7 +16,7 @@ function arrangedClients(hyprlandClients, maxRowWidth, maxWindowWidth, maxWindow
         var j = i;
 
         while (j < count) {
-            const client = hyprlandClients[j];
+            const client = windowClients[j];
             const scaledSize = scaleWindow(client, maxWindowWidth, maxWindowHeight);
 
             if (rowWidth + scaledSize.width <= maxRowWidth || row.length === 0) {

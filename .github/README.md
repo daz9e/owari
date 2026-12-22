@@ -1,85 +1,41 @@
 <div align="center">
-    <h1>【 end_4's dotfiles — niri + NixOS port 】</h1>
-    <h3></h3>
+    <img src="assets/owari.svg" alt="Owari logo" width="128">
+    <h1>Owari</h1>
+    <p>A niri desktop with a Material shell built on Quickshell, for NixOS.</p>
 </div>
 
-<div align="center"> 
+Owari (終わり, "the end") is a set of dotfiles whose main part is a custom graphical shell:
+bar, sidebars, overview, lock screen, settings app and more. It is not a system setup
+script: graphics drivers, zram and the like are up to you.
 
-![](https://img.shields.io/github/last-commit/end-4/dots-hyprland?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B)
-![](https://img.shields.io/github/stars/end-4/dots-hyprland?style=for-the-badge&logo=andela&color=86dbd7&logoColor=D9E0EE&labelColor=1E202B)
-![](https://img.shields.io/github/repo-size/end-4/dots-hyprland?color=86dbce&label=SIZE&logo=protondrive&style=for-the-badge&logoColor=D9E0EE&labelColor=1E202B)
-<a href="https://discord.gg/GtdRBXgMwq"> <img alt="Dynamic JSON Badge" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscordapp.com%2Fapi%2Finvites%2FGtdRBXgMwq%3Fwith_counts%3Dtrue&query=approximate_member_count&style=for-the-badge&logo=discord&logoColor=D9E0EE&label=discord&labelColor=%231E202B&color=86dbc0&link=https%3A%2F%2Fdiscord.gg%2FGtdRBXgMwq"> </a>
+## Features
 
-</div>
+- **Material themes**: pick a wallpaper and the whole desktop follows its colors
+- **Overview**: open apps, workspaces and search in one place
+- **AI**: Gemini, Ollama and others in the sidebar
+- **Tools**: screen translation, text recognition, Google Lens, recording
+- **Voice dictation** and a matching **login screen**
 
-<div align="center">
-    <h2>• overview •</h2>
-    <h3></h3>
-</div>
+## Installation
 
-> [!NOTE]  
-> This branch ports the original Hyprland dotfiles to **niri** (Quickshell 0.3.x / niri 26.04) and adds a NixOS flake with a home-manager module. See [nix/README.md](../nix/README.md) for NixOS setup and details about the migration.
+Owari is a flake with NixOS and home-manager modules, see [nix/README.md](../nix/README.md).
+NixOS is the only supported system for now.
 
-<details> 
-  <summary>What this is/isn't</summary>
+Keybinds to start with: `Super`+`/` lists all keybinds, `Super`+`Enter` opens a terminal.
 
-  - Technically, configuration files
-  - Realistically, mostly the custom graphical shell
-  - NOT a system setup script: no graphic drivers, no zram setup, etc.
-  
-</details>
+Your own niri settings go to `~/.config/niri/custom.kdl`, which updates do not overwrite.
 
-<details> 
-  <summary>Notable features</summary>
-     
-  - **Overview**: Shows open apps and workspaces (window cards with app icons on niri; live previews were Hyprland-specific)
-  - **AI**: Gemini, Ollama, and more
-  - **QoL**: screen translation, anti-flashbang, Google Lens
-  - **Material themes**: Choose your wallpaper, done, enjoy
-  - **Transparent installation**: Every command is shown before it's run
-</details>
+## Built with
 
-<details> 
-  <summary>Installation</summary>
+| Software | Purpose |
+| --- | --- |
+| [niri](https://github.com/YaLTeR/niri) | Wayland compositor |
+| [Quickshell](https://quickshell.outfoxxed.me/) | QtQuick toolkit the shell is written in |
+| [matugen](https://github.com/InioX/matugen) | Material color generation |
 
-   - **NixOS (recommended)**: use the flake module — see [nix/README.md](../nix/README.md).
-   - **Arch / other distros**: clone this repo and run `./setup install` (installs niri and the ported dotfiles).
-   - **Keybinds**: Should be somewhat familiar to Windows or GNOME users. Important ones:
-     - `Super`+`/` = keybind list
-     - `Super`+`Enter` = terminal
+## Screenshots
 
-
-</details>
-
-<details>
-  <summary>Software overview</summary>
-
-  | Software | Purpose |
-  | ------------- | ------------- |
-  | [niri](https://github.com/YaLTeR/niri) | The Wayland compositor (manages and renders windows) |
-  | [Quickshell](https://quickshell.outfoxxed.me/) | A QtQuick-based widget system, used for the status bar, sidebars, etc. |
-  | Others | See [deps-info.md](https://github.com/end-4/dots-hyprland/blob/main/sdata/deps-info.md) |
-
-</details>
-
-<details>
-    <summary>Discord</summary>
-        <a href="https://discord.gg/GtdRBXgMwq"> Server link</a> | I hope this provides a friendlier environment for support without needing me to personally accept every friend request/DM. For real issues, prefer GitHub
-
-</details>
-
-<div align="center">
-    <h2>• screenshots •</h2>
-    <h3></h3>
-</div>
-
-<div align="center">
-    <img src="assets/illogical-impulse.svg" alt="illogical-impulse logo" style="float:left; width:400;">
-</div>
-
-Widget system: Quickshell | Support: Yes
-
-[Showcase video](https://www.youtube.com/watch?v=RPwovTInagE)
+Taken from the original illogical-impulse; Owari keeps its look.
 
 | AI, settings app | Some widgets |
 |:---|:---------------|
@@ -87,89 +43,19 @@ Widget system: Quickshell | Support: Yes
 | Window management | wow look its orange |
 | <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c51bed8b-3670-4d4c-9074-873be224fb8e" /> | <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/98703a66-0743-439f-a721-cef7afa6ab95" /> |
 
-<div align="center">
-    <h2>• thank you •</h2>
-    <h3></h3>
-</div>
+## Credits
 
- - [@clsty](https://github.com/clsty) for making the dotfiles accessible by taking care of the install script and many other things
- - [@midn8hustlr](https://github.com/midn8hustlr) for greatly improving the color generation system
- - [@outfoxxed](https://github.com/outfoxxed/) for being extremely supportive in my Quickshell journey
- - Quickshell: [Soramane](https://github.com/caelestia-dots/shell/), [FridayFaerie](https://github.com/FridayFaerie/quickshell), [nydragon](https://github.com/nydragon/nysh)
- - AGS: [Aylur](https://github.com/Aylur/dotfiles/tree/ags-pre-ts), [kotontrion](https://github.com/kotontrion/dotfiles)
- - EWW: [fufexan](https://github.com/fufexan/dotfiles)
+Owari is based on [illogical-impulse](https://github.com/end-4/dots-hyprland) by
+[end-4](https://github.com/end-4), ported from Hyprland to niri. Huge thanks to the author:
+Owari would not exist without that work.
 
-<div align="center">
-    <h2>• stonks •</h2>
-    <h3></h3>
-</div>
+Thanks from the original project:
 
-- I promise not to attempt an +ULTRARICOSHOT irl... Coins can go here: https://github.com/sponsors/end-4
-- Tentacle cat hub twinkle internet points (without the sketchy style because i dont like that one)
+- [@clsty](https://github.com/clsty) for the original install script and many other things
+- [@midn8hustlr](https://github.com/midn8hustlr) for greatly improving the color generation system
+- [@outfoxxed](https://github.com/outfoxxed/) for Quickshell and the support around it
+- Quickshell: [Soramane](https://github.com/caelestia-dots/shell/), [FridayFaerie](https://github.com/FridayFaerie/quickshell), [nydragon](https://github.com/nydragon/nysh)
+- AGS: [Aylur](https://github.com/Aylur/dotfiles/tree/ags-pre-ts), [kotontrion](https://github.com/kotontrion/dotfiles)
+- EWW: [fufexan](https://github.com/fufexan/dotfiles)
 
-[![Star history](https://repostars.dev/api/og?repos=end-4%2Fdots-hyprland&theme=dark)](https://repostars.dev/?repos=end-4%2Fdots-hyprland&theme=sakura)
-
-
----
-
-<div align="center">
-    <h2>• previous styles •</h2>
-    <h3></h3>
-</div>
-
-- **Unsupported!**
-- **Source**: illogical-impulse AGS in `ii-ags` branch, others in `archive` branch.
-- List is in reverse chronological order
-
-### illogical-impulse (AGS)
-
-Widget system: AGS | Support: No
-
-| AI | Common widgets |
-|:---|:---------------|
-| ![image](https://github.com/user-attachments/assets/9d7af13f-89ef-470d-ba78-d2288b79cf60) | ![image](https://github.com/end-4/dots-hyprland/assets/97237370/406b72b6-fa38-4f0d-a6c4-4d7d5d5ddcb7) |
-| Window management | Weeb power |
-| ![image](https://github.com/user-attachments/assets/02983b9b-79ba-4c25-8717-90bef2357ae5) | ![image](https://github.com/user-attachments/assets/bbb332ec-962a-4e88-a95b-486d0bd8ce76) |
-
-#### m3ww
-
-Widget system: EWW | Support: No
-
-<a href="https://streamable.com/85ch8x">
-<img src="https://github.com/end-4/dots-hyprland/assets/97237370/09533e64-b6d7-47eb-a840-ee90c6776adf" alt="Material Eww!">
-</a>
-
-#### NovelKnock
-
-Widget system: EWW | Support: No
-
-<a href="https://streamable.com/7vo61k">
-<img src="https://github.com/end-4/dots-hyprland/assets/97237370/42903d03-bf6f-49d4-be7f-dd77e6cb389d" alt="Desktop Preview">
-</a>
-
-#### Hybrid
-
-Widget system: EWW | Support: No
-
-<a href="https://streamable.com/4oogot">
-<img src="https://github.com/end-4/dots-hyprland/assets/97237370/190deb1e-f6f5-46ce-8cf0-9b39944c079d" alt="click the circles!">
-</a>
-
-#### Windoes
-
-Widget system: EWW | Support: No
-
-<a href="https://streamable.com/5qx614">
-<img src="https://github.com/end-4/dots-hyprland/assets/97237370/b15317b1-f295-49f5-b90c-fb6328b8d886" alt="Desktop Preview">
-</a>
-
-
-
-<div align="center">
-    <h2>• inspirations/copying •</h2>
-    <h3></h3>
-</div>
-
- - Inspiration: osu!lazer (Hybrid), Windows 11 (Windoes), AvdanOS (NovelKnock), Material Design 3 (m3ww & later)
- - Copying: Absolutely, feel free. Just follow the license and it's all good
- 
+The license is GPL-3.0, see [LICENSE](../LICENSE).

@@ -215,7 +215,7 @@ in
   xdg.stateFile."quickshell/.venv".source = pythonEnv;
 
   xdg.dataFile = {
-    "icons/illogical-impulse.svg".source = dotsData + "/icons/illogical-impulse.svg";
+    "icons/owari.svg".source = dotsData + "/icons/owari.svg";
     "konsole/Profile 1.profile".source = dotsData + "/konsole/Profile 1.profile";
     "kxmlgui5/konsole/sessionui.rc".source = dotsData + "/kxmlgui5/konsole/sessionui.rc";
   };

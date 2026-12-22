@@ -89,7 +89,7 @@ ContentPage {
             Layout.bottomMargin: 10
             IconImage {
                 implicitSize: 80
-                source: Quickshell.iconPath("illogical-impulse")
+                source: Quickshell.iconPath("owari")
             }
             ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
@@ -99,7 +99,7 @@ ContentPage {
                     font.pixelSize: Appearance.font.pixelSize.title
                 }
                 StyledText {
-                    text: "https://github.com/end-4/dots-hyprland"
+                    text: "https://github.com/daz9e/owari"
                     font.pixelSize: Appearance.font.pixelSize.normal
                     textFormat: Text.MarkdownText
                     onLinkActivated: (link) => {
@@ -118,7 +118,7 @@ ContentPage {
                 materialIcon: "auto_stories"
                 mainText: Translation.tr("Documentation")
                 onClicked: {
-                    Qt.openUrlExternally("https://end-4.github.io/dots-hyprland-wiki/en/ii-qs/02usage/")
+                    Qt.openUrlExternally("https://github.com/daz9e/owari#readme")
                 }
             }
             RippleButtonWithIcon {
@@ -126,25 +126,40 @@ ContentPage {
                 materialIconFill: false
                 mainText: Translation.tr("Issues")
                 onClicked: {
-                    Qt.openUrlExternally("https://github.com/end-4/dots-hyprland/issues")
+                    Qt.openUrlExternally("https://github.com/daz9e/owari/issues")
                 }
             }
+        }
+    }
+    ContentSection {
+        icon: "history_edu"
+        title: Translation.tr("Credits")
+
+        StyledText {
+            Layout.fillWidth: true
+            text: Translation.tr("Based on illogical-impulse by end-4")
+            font.pixelSize: Appearance.font.pixelSize.normal
+            wrapMode: Text.WordWrap
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 5
+
             RippleButtonWithIcon {
-                materialIcon: "forum"
-                mainText: Translation.tr("Discussions")
+                materialIcon: "code"
+                mainText: Translation.tr("Original project")
                 onClicked: {
-                    Qt.openUrlExternally("https://github.com/end-4/dots-hyprland/discussions")
+                    Qt.openUrlExternally("https://github.com/end-4/dots-hyprland")
                 }
             }
             RippleButtonWithIcon {
                 materialIcon: "favorite"
-                mainText: Translation.tr("Donate")
+                mainText: Translation.tr("Support the original author")
                 onClicked: {
                     Qt.openUrlExternally("https://github.com/sponsors/end-4")
                 }
             }
-
-            
         }
     }
 }

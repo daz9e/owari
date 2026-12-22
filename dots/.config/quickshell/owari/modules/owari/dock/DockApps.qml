@@ -23,7 +23,7 @@ Item {
     property bool requestDockShow: previewPopup.show
 
     Layout.fillHeight: true
-    Layout.topMargin: Appearance.sizes.hyprlandGapsOut
+    Layout.topMargin: Appearance.sizes.gapsOut
     implicitWidth: listView.implicitWidth
 
     function popupCenterXForButton(button) {
@@ -55,8 +55,8 @@ Item {
             appToplevel: modelData
             appListRoot: root
 
-            topInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
-            bottomInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
+            topInset: Appearance.sizes.gapsOut + root.buttonPadding
+            bottomInset: Appearance.sizes.gapsOut + root.buttonPadding
         }
     }
 

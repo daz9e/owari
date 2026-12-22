@@ -101,14 +101,14 @@ Scope { // Scope
                 id: sidebarLeftBackground
                 anchors.top: parent.top
                 anchors.left: parent.left
-                anchors.topMargin: Appearance.sizes.hyprlandGapsOut
-                anchors.leftMargin: Appearance.sizes.hyprlandGapsOut
-                width: panelWindow.sidebarWidth - Appearance.sizes.hyprlandGapsOut - Appearance.sizes.elevationMargin
-                height: parent.height - Appearance.sizes.hyprlandGapsOut * 2
+                anchors.topMargin: Appearance.sizes.gapsOut
+                anchors.leftMargin: Appearance.sizes.gapsOut
+                width: panelWindow.sidebarWidth - Appearance.sizes.gapsOut - Appearance.sizes.elevationMargin
+                height: parent.height - Appearance.sizes.gapsOut * 2
                 color: Appearance.colors.colLayer0
                 border.width: 1
                 border.color: Appearance.colors.colLayer0Border
-                radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+                radius: Appearance.rounding.screenRounding - Appearance.sizes.gapsOut + 1
 
                 Behavior on width {
                     animation: Appearance.animation.elementMove.numberAnimation.createObject(this)

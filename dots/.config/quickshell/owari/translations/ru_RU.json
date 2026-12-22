@@ -1,7 +1,7 @@
 {
   "Style: Blurred": "Размытие",
   "Unknown device": "Неизв. устройство",
-  "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Hyprland & Quickshell\" in the top-right corner": "Измените позже с /dark, /light, /wallpaper в лаунчере\nЕсли цвета оболочки не меняются:\n    1. Откройте правую панель через Super+N\n    2. Нажмите «Рестарт Hyprland и Quickshell» в правом верхнем углу",
+  "Change any time later with /dark, /light, /wallpaper in the launcher\nIf the shell's colors aren't changing:\n    1. Open the right sidebar with Super+N\n    2. Click \"Reload Niri & Quickshell\" in the top-right corner": "Измените позже с /dark, /light, /wallpaper в лаунчере\nЕсли цвета оболочки не меняются:\n    1. Откройте правую панель через Super+N\n    2. Нажмите «Рестарт Niri и Quickshell» в правом верхнем углу",
   "No pending tasks": "Тут пусто!",
   "Positioning": "Расположение",
   "Set temperature (randomness) of the model. Values range between 0 to 2 for Gemini, 0 to 1 for other models. Default is 0.5.": "Установить температуру (случайность) модели. Диапазон: 0–2 для Gemini, 0–1 для других. По умолчанию 0,5",
@@ -306,7 +306,7 @@
   "Config file": "Конфиг",
   "API key set for %1": "API-ключ установлен для %1",
   "Shell command": "Команда оболочки",
-  "Reload Hyprland & Quickshell": "Рестарт Hyprland и Quickshell",
+  "Reload Niri & Quickshell": "Рестарт Niri и Quickshell",
   "Resources": "Ресурсы",
   "Brightness": "Яркость",
   "Unknown": "Неизвестно",
@@ -805,5 +805,9 @@
   "Microphone recording stopped unexpectedly": "Запись с микрофона неожиданно прервалась",
   "Nothing was recorded": "Ничего не записалось",
   "Transcription failed": "Не удалось распознать речь",
-  "No speech recognized": "Речь не распознана"
+  "No speech recognized": "Речь не распознана",
+  "Credits": "Благодарности",
+  "Based on illogical-impulse by end-4": "Основано на illogical-impulse от end-4",
+  "Original project": "Исходный проект",
+  "Support the original author": "Поддержать автора оригинала"
 }

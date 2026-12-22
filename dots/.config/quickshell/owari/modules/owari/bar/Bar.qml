@@ -53,7 +53,7 @@ Scope {
                 property bool mustShow: hoverRegion.containsMouse || superShow
                 exclusionMode: ExclusionMode.Ignore
                 exclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? 0 :
-                    Appearance.sizes.baseBarHeight + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
+                    Appearance.sizes.baseBarHeight + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.gapsOut : 0)
                 WlrLayershell.namespace: "quickshell:bar"
                 BackgroundEffect.blurRegion: Region { item: Appearance.backgroundBlur ? barContent : null }
                 implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
