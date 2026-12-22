@@ -15,7 +15,7 @@ Singleton {
     property var cachedLayoutCodes: ({})
     property string currentLayoutName: ""
     property string currentLayoutCode: ""
-    property var baseLayoutFilePath: "/usr/share/X11/xkb/rules/base.lst"
+    property var baseLayoutFilePath: Quickshell.env("END4_XKB_BASE_LST") || "/usr/share/X11/xkb/rules/base.lst"
     property bool needsLayoutRefresh: false
     property bool loadingBaseLayout: false
 
