@@ -37,7 +37,7 @@ let
   ]));
 in
 pkgs.stdenvNoCC.mkDerivation {
-  pname = "quickshell-end4";
+  pname = "quickshell-owari";
   version = quickshell.version;
 
   dontUnpack = true;
@@ -59,7 +59,7 @@ pkgs.stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Quickshell wrapped with the Qt/QML dependencies used by the end4 (ii) shell";
+    description = "Quickshell wrapped with the Qt/QML dependencies used by the Owari shell";
     license = lib.licenses.gpl3Only;
     mainProgram = "qs";
   };

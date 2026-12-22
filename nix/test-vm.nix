@@ -4,7 +4,7 @@
     "${modulesPath}/virtualisation/qemu-vm.nix"
   ];
 
-  end4.username = "daze";
+  owari.username = "daze";
 
   users.users.daze = {
     isNormalUser = true;

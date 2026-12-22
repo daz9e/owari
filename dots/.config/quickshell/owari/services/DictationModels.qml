@@ -18,7 +18,7 @@ Singleton {
 
     readonly property var options: Config.options.dictation
     readonly property string script: FileUtils.trimFileProtocol(`${Directories.scriptPath}/dictation/models.py`)
-    // Python with onnx-asr (nix: end4.dictation.enable)
+    // Python with onnx-asr (nix: owari.dictation.enable)
     readonly property string python: Quickshell.env("OWARI_DICTATION_PYTHON") ?? ""
     readonly property bool available: python.length > 0
     readonly property string dir: options.modelsPath.trim() || Directories.dictationModels

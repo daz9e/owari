@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
-  end4Fonts = import ./fonts.nix { inherit pkgs; };
-  quickshellEnd4 = pkgs.callPackage ./quickshell.nix { };
+  owariFonts = import ./fonts.nix { inherit pkgs; };
+  quickshellOwari = pkgs.callPackage ./quickshell.nix { };
   pythonEnv = pkgs.callPackage ./python-env.nix { };
 
   dotsConfig = ../dots/.config;
@@ -65,11 +65,11 @@ in
 
   home.packages = with pkgs; [
     # Custom packages
-    quickshellEnd4
+    quickshellOwari
     pythonEnv
-    end4Fonts.google-sans-flex
-    end4Fonts.space-grotesk
-    end4Fonts.readex-pro
+    owariFonts.google-sans-flex
+    owariFonts.space-grotesk
+    owariFonts.readex-pro
 
     # Shell / desktop basics
     niri
@@ -222,7 +222,7 @@ in
 
   # Seed the generated niri colors file once; matugen overwrites it in place
   # afterwards (so it must not be a store symlink).
-  home.activation.end4NiriColors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+  home.activation.owariNiriColors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p "$HOME/Desktop" "$HOME/Documents" "$HOME/Downloads" "$HOME/Music" "$HOME/Pictures" "$HOME/Public" "$HOME/Templates" "$HOME/Videos" "$HOME/Projects"
     if [ ! -e "${config.xdg.configHome}/niri/custom.kdl" ]; then
       run install -Dm644 ${dotsConfig + "/niri/custom.kdl"} "${config.xdg.configHome}/niri/custom.kdl"

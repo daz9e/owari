@@ -1,12 +1,12 @@
 { config, lib, pkgs, options, ... }:
 let
-  end4Fonts = import ./fonts.nix { inherit pkgs; };
-  cfg = config.end4;
+  owariFonts = import ./fonts.nix { inherit pkgs; };
+  cfg = config.owari;
 in
 {
   imports = [ ./greeter.nix ];
 
-  options.end4.username = lib.mkOption {
+  options.owari.username = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
     description = "User that gets the groups needed by ydotool/OSK, brightness and input (and home-manager in the full module).";
@@ -54,9 +54,9 @@ in
           rubik
           nerd-fonts.jetbrains-mono
           twemoji-color-font
-          end4Fonts.google-sans-flex
-          end4Fonts.space-grotesk
-          end4Fonts.readex-pro
+          owariFonts.google-sans-flex
+          owariFonts.space-grotesk
+          owariFonts.readex-pro
           noto-fonts
           noto-fonts-cjk-sans
           noto-fonts-color-emoji

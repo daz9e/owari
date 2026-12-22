@@ -158,7 +158,7 @@ Singleton {
 
     function transcribe(path) {
         if (root.customTranscribeCommand.length === 0 && !DictationModels.available) {
-            root.fail(Translation.tr("Speech recognition is not installed (end4.dictation.enable)"));
+            root.fail(Translation.tr("Speech recognition is not installed (owari.dictation.enable)"));
             return;
         }
         transcriber.cancelled = false;

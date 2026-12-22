@@ -1,5 +1,5 @@
 {
-  description = "end4 dotfiles ported to niri, with NixOS and home-manager support";
+  description = "Owari, a niri and Quickshell desktop, with NixOS and home-manager support";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -27,13 +27,13 @@
 
       homeManagerModules = {
         default = homeModule;
-        end4 = homeModule;
+        owari = homeModule;
       };
 
       packages = forAllSystems (pkgs: {
-        quickshell-end4 = pkgs.callPackage ./nix/quickshell.nix { };
-        end4-python-env = pkgs.callPackage ./nix/python-env.nix { };
-        end4-dictation-env = pkgs.callPackage ./nix/dictation-env.nix { };
+        quickshell-owari = pkgs.callPackage ./nix/quickshell.nix { };
+        owari-python-env = pkgs.callPackage ./nix/python-env.nix { };
+        owari-dictation-env = pkgs.callPackage ./nix/dictation-env.nix { };
         default = pkgs.callPackage ./nix/quickshell.nix { };
       });
 
@@ -41,7 +41,7 @@
         greeter = import ./nix/test-greeter.nix { inherit pkgs systemModule; };
       });
 
-      nixosConfigurations.end4-vm = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.owari-vm = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
           fullModule

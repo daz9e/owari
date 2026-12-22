@@ -1,22 +1,22 @@
-# Login screen for greetd, drawn by the end4 shell inside a minimal niri.
+# Login screen for greetd, drawn by the Owari shell inside a minimal niri.
 { config, lib, pkgs, ... }:
 let
-  cfg = config.end4.greeter;
-  username = config.end4.username;
-  stateDir = "/var/lib/end4-greeter";
+  cfg = config.owari.greeter;
+  username = config.owari.username;
+  stateDir = "/var/lib/owari-greeter";
 
   niri = lib.getExe' cfg.niriPackage "niri";
-  quickshellEnd4 = pkgs.callPackage ./quickshell.nix { };
+  quickshellOwari = pkgs.callPackage ./quickshell.nix { };
   shellDir = "${../dots/.config/quickshell}/owari";
 
   # When the greeter exits, for whatever reason, niri has to go too: greetd then
   # starts the session, or brings the greeter back if it crashed.
-  runGreeter = pkgs.writeShellScript "end4-greeter-ui" ''
-    ${lib.getExe quickshellEnd4} -p ${shellDir}/greeter.qml
+  runGreeter = pkgs.writeShellScript "owari-greeter-ui" ''
+    ${lib.getExe quickshellOwari} -p ${shellDir}/greeter.qml
     exec ${niri} msg action quit --skip-confirmation
   '';
 
-  niriConfigFile = pkgs.writeText "end4-greeter-niri.kdl" ''
+  niriConfigFile = pkgs.writeText "owari-greeter-niri.kdl" ''
     // No xkb section: niri uses the system layout (services.xserver.xkb).
     input {
         keyboard {
@@ -39,17 +39,17 @@ let
     binds {
         Mod+Space { switch-layout "next"; }
     }
-    include "${pkgs.writeText "end4-greeter-niri-extra.kdl" cfg.niriExtraConfig}"
+    include "${pkgs.writeText "owari-greeter-niri-extra.kdl" cfg.niriExtraConfig}"
   '';
 
   # Fail the build, not the login, on a mistake in the config
-  niriConfig = pkgs.runCommand "end4-greeter-niri-checked.kdl" { } ''
+  niriConfig = pkgs.runCommand "owari-greeter-niri-checked.kdl" { } ''
     export XDG_RUNTIME_DIR=$TMPDIR
     ${niri} validate -c ${niriConfigFile}
     cp ${niriConfigFile} $out
   '';
 
-  greeterSession = pkgs.writeShellScript "end4-greeter-session" ''
+  greeterSession = pkgs.writeShellScript "owari-greeter-session" ''
     export HOME=${stateDir}/greeter
     export XDG_CACHE_HOME=$HOME/cache
     export XDG_DATA_HOME=$HOME/data
@@ -59,14 +59,14 @@ let
     # greetd joins the arguments with spaces and runs them in a shell
     export OWARI_GREETER_SESSION=${lib.escapeShellArg (builtins.toJSON (map lib.escapeShellArg cfg.sessionCommand))}
     export OWARI_XKB_BASE_LST=${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.lst
-    # greetd would send the output to the tty; read it with: journalctl -t end4-greeter
-    exec ${pkgs.systemd}/bin/systemd-cat -t end4-greeter ${niri} -c ${niriConfig} -- ${runGreeter}
+    # greetd would send the output to the tty; read it with: journalctl -t owari-greeter
+    exec ${pkgs.systemd}/bin/systemd-cat -t owari-greeter ${niri} -c ${niriConfig} -- ${runGreeter}
   '';
 
   # The greeter user cannot read the home directory, so the few things it needs
   # are copied out: colors, the wallpaper and the clock and font settings.
   syncTheme = pkgs.writeShellApplication {
-    name = "end4-greeter-sync";
+    name = "owari-greeter-sync";
     runtimeInputs = with pkgs; [ coreutils jq imagemagick ];
     text = ''
       umask 022
@@ -100,8 +100,8 @@ let
   };
 in
 {
-  options.end4.greeter = {
-    enable = lib.mkEnableOption "the end4 login screen (greetd)";
+  options.owari.greeter = {
+    enable = lib.mkEnableOption "the Owari login screen (greetd)";
 
     niriPackage = lib.mkOption {
       type = lib.types.package;
@@ -134,7 +134,7 @@ in
       settings.default_session.command = "${greeterSession}";
     };
 
-    systemd.tmpfiles.settings."10-end4-greeter" = {
+    systemd.tmpfiles.settings."10-owari-greeter" = {
       ${stateDir}.d = { user = "root"; group = "root"; mode = "0755"; };
       "${stateDir}/greeter".d = { user = "greeter"; group = "greeter"; mode = "0700"; };
     } // lib.optionalAttrs (username != null) {
@@ -143,8 +143,8 @@ in
 
     # Keep the login screen in sync with the wallpaper and colors of the user
     systemd.user = lib.mkIf (username != null) {
-      services.end4-greeter-sync = {
-        description = "Copy the end4 theme for the login screen";
+      services.owari-greeter-sync = {
+        description = "Copy the Owari theme for the login screen";
         wantedBy = [ "default.target" ];
         unitConfig.ConditionUser = username;
         serviceConfig = {
@@ -152,8 +152,8 @@ in
           ExecStart = lib.getExe syncTheme;
         };
       };
-      paths.end4-greeter-sync = {
-        description = "Watch the end4 theme for the login screen";
+      paths.owari-greeter-sync = {
+        description = "Watch the Owari theme for the login screen";
         wantedBy = [ "default.target" ];
         unitConfig.ConditionUser = username;
         pathConfig.PathChanged = [

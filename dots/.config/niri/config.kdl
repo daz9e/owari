@@ -140,7 +140,7 @@ gestures {
     }
 }
 
-// Static workspace set mirroring end4's 10 workspaces, plus a scratchpad.
+// Static set of 10 workspaces, plus a scratchpad.
 workspace "1"
 workspace "2"
 workspace "3"
@@ -161,13 +161,13 @@ workspace "scratchpad" {
 // Window rules
 // ---------------------------------------------------------------------------
 
-// Rounded corners everywhere, matching the Material 3 look of end4.
+// Rounded corners everywhere, matching the Material 3 look of the shell.
 window-rule {
     geometry-corner-radius 18
     clip-to-geometry true
 }
 
-// No shadows around tiled windows (same as end4's `no_shadow` rule for
+// No shadows around tiled windows (like the `no_shadow` rule for
 // non-floating windows).
 window-rule {
     match is-floating=false
@@ -176,7 +176,7 @@ window-rule {
     }
 }
 
-// Window backgrounds are not blurred (end4 disables window blur).
+// Window backgrounds are not blurred.
 window-rule {
     background-effect {
         blur false
@@ -331,7 +331,7 @@ window-rule {
 // ---------------------------------------------------------------------------
 
 // Blur behind the translucent Quickshell surfaces using the wallpaper xray
-// effect (same visual result as end4's Hyprland layer rules).
+// effect.
 // Quickshell surfaces request their own blur region through the
 // ext-background-effect-v1 protocol (Quickshell.Wayland.BackgroundEffect),
 // so their blur follows the actual panel shapes instead of the full window.

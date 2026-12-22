@@ -1,5 +1,5 @@
 // Niri border colors. Overwritten by matugen when the wallpaper changes.
-// Initial values match the default end4 Material dark palette.
+// Initial values match the default Owari Material dark palette.
 layout {
     border {
         on

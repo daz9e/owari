@@ -1,6 +1,6 @@
 // User-local niri overrides.
 // This file is included at the end of config.kdl, so anything set here wins over
-// the end4 defaults. Updates do not overwrite it, and niri reloads it on save.
+// the Owari defaults. Updates do not overwrite it, and niri reloads it on save.
 // Check it with: niri validate
 //
 // Uncomment and edit what you need.
@@ -20,7 +20,7 @@
 //     scale 1.5
 // }
 
-// Binds. A key that end4 already uses is replaced by the one set here.
+// Binds. A key that Owari already uses is replaced by the one set here.
 // binds {
 //     Super+Return { spawn "kitty"; }
 // }

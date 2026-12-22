@@ -54,7 +54,7 @@ ContentSection {
         NoticeBox {
             Layout.fillWidth: true
             visible: !DictationModels.available
-            text: Translation.tr("Speech recognition is not installed (end4.dictation.enable)")
+            text: Translation.tr("Speech recognition is not installed (owari.dictation.enable)")
         }
 
         Repeater {

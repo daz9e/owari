@@ -1,7 +1,7 @@
 { home-manager }:
 { config, lib, pkgs, ... }:
 let
-  cfg = config.end4;
+  cfg = config.owari;
 in
 {
   imports = [
@@ -9,20 +9,20 @@ in
     home-manager.nixosModules.home-manager
   ];
 
-  options.end4 = {
+  options.owari = {
     enableHomeManager = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Whether to configure home-manager for end4.username automatically.";
+      description = "Whether to configure home-manager for owari.username automatically.";
     };
   };
 
   config = lib.mkMerge [
-    { end4.username = lib.mkDefault "daze"; }
+    { owari.username = lib.mkDefault "daze"; }
     (lib.mkIf cfg.enableHomeManager {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
-      home-manager.backupFileExtension = lib.mkDefault "end4-backup";
+      home-manager.backupFileExtension = lib.mkDefault "owari-backup";
       home-manager.users.${cfg.username}.imports = [ ./home.nix ];
     })
   ];

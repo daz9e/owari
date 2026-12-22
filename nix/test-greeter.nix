@@ -11,11 +11,11 @@ let
   '';
 in
 pkgs.testers.runNixOSTest {
-  name = "end4-greeter";
+  name = "owari-greeter";
   nodes.machine = { pkgs, ... }: {
     imports = [ systemModule ];
-    end4.username = "alice";
-    end4.greeter = {
+    owari.username = "alice";
+    owari.greeter = {
       enable = true;
       niriPackage = nestedNiri;
       sessionCommand = [ "sh" "-c" "id -un > /tmp/session-user; exec sleep infinity" ];
@@ -56,7 +56,7 @@ pkgs.testers.runNixOSTest {
     machine.send_chars("secret\n")
     machine.wait_until_succeeds("grep -x alice /tmp/session-user", timeout=60)
     machine.wait_until_fails("pgrep -u greeter -f greeter.qml", timeout=20)
-    machine.succeed("grep -x alice /var/lib/end4-greeter/greeter/last-user")
+    machine.succeed("grep -x alice /var/lib/owari-greeter/greeter/last-user")
 
     # Theme sync
     machine.succeed(
@@ -65,9 +65,9 @@ pkgs.testers.runNixOSTest {
         "echo \"{\\\"primary_container\\\":\\\"#7a3e00\\\",\\\"on_primary_container\\\":\\\"#ffdcc4\\\"}\" > ~/.local/state/quickshell/user/generated/colors.json; "
         "echo \"{\\\"background\\\":{\\\"wallpaperPath\\\":\\\"/home/alice/wall.png\\\"},\\\"secret\\\":1}\" > ~/.config/owari/config.json'"
     )
-    machine.wait_until_succeeds("test -s /var/lib/end4-greeter/theme/config/owari/config.json", timeout=20)
-    machine.succeed("test -s /var/lib/end4-greeter/theme/wallpaper.jpg")
-    machine.fail("grep -r secret /var/lib/end4-greeter/theme/config")
+    machine.wait_until_succeeds("test -s /var/lib/owari-greeter/theme/config/owari/config.json", timeout=20)
+    machine.succeed("test -s /var/lib/owari-greeter/theme/wallpaper.jpg")
+    machine.fail("grep -r secret /var/lib/owari-greeter/theme/config")
 
     # Log out: the greeter comes back with the synced theme
     machine.succeed("pkill -u alice -x sleep")

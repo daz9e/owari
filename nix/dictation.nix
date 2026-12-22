@@ -1,11 +1,11 @@
 { config, lib, pkgs, ... }:
 let
-  cfg = config.end4.dictation;
+  cfg = config.owari.dictation;
   dictationPython = pkgs.callPackage ./dictation-env.nix { };
   env.OWARI_DICTATION_PYTHON = "${dictationPython}/bin/python3";
 in
 {
-  options.end4.dictation.enable = lib.mkOption {
+  options.owari.dictation.enable = lib.mkOption {
     type = lib.types.bool;
     default = true;
     description = ''

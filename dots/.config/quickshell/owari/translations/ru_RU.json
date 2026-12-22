@@ -765,7 +765,7 @@
   "Downloaded": "Скачана",
   "Download failed: %1": "Не удалось скачать: %1",
   "Speech is recognized on this computer, nothing is sent anywhere": "Речь распознаётся на этом компьютере и никуда не отправляется",
-  "Speech recognition is not installed (end4.dictation.enable)": "Распознавание речи не установлено (end4.dictation.enable)",
+  "Speech recognition is not installed (owari.dictation.enable)": "Распознавание речи не установлено (owari.dictation.enable)",
   "25 European languages, detected automatically": "25 европейских языков, определяются автоматически",
   "English only": "Только английский",
   "Many languages, small but less accurate": "Много языков, маленькая, но менее точная",

@@ -31,7 +31,7 @@ ShellRoot {
     LazyLoader {
         active: root.demo
         FloatingWindow {
-            title: "end4 greeter demo"
+            title: "Owari greeter demo"
             implicitWidth: 1280
             implicitHeight: 800
             onVisibleChanged: if (!visible) Qt.quit()
