@@ -21,9 +21,9 @@ body:
   # TODO: Use GitHub Action to auto add folding tag if the log contains more than 15 lines, instead of tell user to "paste here" cuz many users actually does not know its meaning (It's also not convenient anyway).
   - type: textarea
     attributes:
-      label: "Step 2. Quick diagnose info"
-      description: "Run `./diagnose` inside the repo, and paste the result (which is also saved as file `./diagnose.result`) below."
-      value: "<details><summary>Quick diagnose</summary>\n\n```\n<!-- Run `./diagnose` inside the repo, and paste the result here! -->\n```\n\n</details>"
+      label: "Step 2. Versions"
+      description: "Paste the output of `nixos-version; niri --version; qs --version`, and the revision of this flake from your `flake.lock`."
+      render: text
     validations:
       required: true
 
@@ -34,7 +34,7 @@ body:
         1. Use `LANG=C LC_ALL=C` to get the output of a command in English, eg. `LANG=C LC_ALL=C date` displays time in English.
         2. If it throws errors, **PLEASE**, attach logs and describe in detail if possible.
            - Bar and widgets not showing? run `pkill qs; qs -c owari` for logs.
-           - Installation failed? Run installation again for logs.
+           - Build failed? Paste the full output of the rebuild, run with `--show-trace`.
            - You may use more code blocks when needed.
         3. In case you are confused, the `<details>`, `<summary>`, `</summary>`, `</details>` are HTML tags for folding the logs (typically very long) inside. Please do not touch them (unless you know what you are doing).
         4. If the logs are suuuuuuper long, consider using an online pastebin service instead.
