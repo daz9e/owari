@@ -4,6 +4,8 @@ let
   cfg = config.end4;
 in
 {
+  imports = [ ./greeter.nix ];
+
   options.end4.username = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;

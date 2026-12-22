@@ -37,6 +37,10 @@
         default = pkgs.callPackage ./nix/quickshell.nix { };
       });
 
+      checks = forAllSystems (pkgs: {
+        greeter = import ./nix/test-greeter.nix { inherit pkgs systemModule; };
+      });
+
       nixosConfigurations.end4-vm = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
