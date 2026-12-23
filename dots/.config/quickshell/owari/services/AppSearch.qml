@@ -83,6 +83,15 @@ Singleton {
             && !iconName.includes("image-missing");
     }
 
+    // Icon of the app started by an executable, or "" if it is not a known app. Unlike guessIcon it never guesses.
+    function iconForCommand(command) {
+        if (!command) return "";
+        const entry = DesktopEntries.byId(command)
+            ?? list.find(e => e.command?.[0]?.split("/").pop() === command);
+        const icon = entry?.icon || command;
+        return iconExists(icon) ? icon : "";
+    }
+
     function getReverseDomainNameAppName(str) {
         return str.split('.').slice(-1)[0]
     }

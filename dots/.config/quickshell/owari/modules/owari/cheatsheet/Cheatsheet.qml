@@ -1,6 +1,7 @@
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.owari.cheatsheet.keyboard
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,11 +15,11 @@ Scope { // Scope
     property var tabButtonList: [
         {
             "icon": "keyboard",
-            "name": Translation.tr("Keybinds")
+            "name": Translation.tr("Keyboard")
         },
         {
-            "icon": "experiment",
-            "name": Translation.tr("Elements")
+            "icon": "list",
+            "name": Translation.tr("Keybinds")
         },
     ]
 
@@ -45,8 +46,8 @@ Scope { // Scope
             implicitHeight: cheatsheetBackground.height + Appearance.sizes.elevationMargin * 2
             BackgroundEffect.blurRegion: Region { item: Appearance.backgroundBlur ? cheatsheetBackground : null; radius: cheatsheetBackground.radius }
             WlrLayershell.namespace: "quickshell:cheatsheet"
-            // Setting this value makes it take its sweet time to open
-            // WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            // Needed for Esc and for following the modifiers held on the real keyboard
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             color: "transparent"
 
             mask: Region {
@@ -81,7 +82,9 @@ Scope { // Scope
                 implicitWidth: cheatsheetColumnLayout.implicitWidth + padding * 2
                 implicitHeight: cheatsheetColumnLayout.implicitHeight + padding * 2
 
+                Keys.onReleased: event => keyboard.handleKey(event, false)
                 Keys.onPressed: event => { // Esc to close
+                    keyboard.handleKey(event, true);
                     if (event.key === Qt.Key_Escape) {
                         cheatsheetRoot.hide();
                     }
@@ -157,7 +160,10 @@ Scope { // Scope
                         }
 
                         implicitWidth: Math.max.apply(null, contentChildren.map(child => child.implicitWidth || 0))
-                        implicitHeight: Math.max.apply(null, contentChildren.map(child => child.implicitHeight || 0))
+                        implicitHeight: contentChildren[currentIndex]?.implicitHeight ?? 0
+                        Behavior on implicitHeight {
+                            animation: Appearance.animation.elementResize.numberAnimation.createObject(this)
+                        }
 
                         clip: true
                         layer.enabled: true
@@ -169,8 +175,16 @@ Scope { // Scope
                             }
                         }
 
+                        Item {
+                            implicitWidth: keyboard.implicitWidth
+                            implicitHeight: keyboard.implicitHeight
+                            KeyboardView {
+                                id: keyboard
+                                anchors.centerIn: parent
+                                unit: Math.floor(Math.min(cheatsheetRoot.screen.width * 0.88 / 16, cheatsheetRoot.screen.height * 0.66 / 5.68))
+                            }
+                        }
                         CheatsheetKeybinds {}
-                        CheatsheetPeriodicTable {}
                     }
                 }
             }

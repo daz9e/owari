@@ -8,6 +8,8 @@ and following `include` lines in order, so binds overridden in custom.kdl
 """
 import json
 import os
+import shlex
+import shutil
 import sys
 
 
@@ -190,7 +192,50 @@ def combo_identity(combo):
     return (mods, key)
 
 
-def convert_bind(combo, description):
+def split_command(command):
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return command.split()
+
+
+def guess_app(argv):
+    """Best-effort name of the program a spawn action opens, or "" if there is none."""
+    while argv and ("=" in argv[0] or os.path.basename(argv[0]) in ("env", "exec", "setsid", "nohup")):
+        argv = argv[1:]
+    if not argv:
+        return ""
+    name = os.path.basename(argv[0])
+    if name in ("sh", "bash", "fish", "zsh"):
+        return guess_app(split_command(argv[2])) if len(argv) > 2 and argv[1] == "-c" else ""
+    if name == "launch_first_available.sh":
+        # Same choice as the script: the first candidate that is installed
+        for candidate in argv[1:]:
+            words = split_command(candidate.removeprefix("command -v "))
+            if words and shutil.which(words[0]):
+                return guess_app(words)
+        return ""
+    if name == "flatpak" and "run" in argv:
+        return next((a for a in argv[argv.index("run") + 1:] if not a.startswith("-")), "")
+    return "" if name.endswith(".sh") else name
+
+
+def parse_action(block):
+    """Return (action, args, app) for the action inside a bind block."""
+    header, _, _ = read_node_header(block.strip(), 0)
+    tokens = split_header(header)
+    if not tokens:
+        return "", [], ""
+    args = [decode_string(t) for t in tokens[1:]]
+    app = ""
+    if tokens[0] == "spawn":
+        app = guess_app(args)
+    elif tokens[0] == "spawn-sh" and args:
+        app = guess_app(split_command(args[0]))
+    return tokens[0], args, app
+
+
+def convert_bind(combo, description, block):
     parts = combo.split("+")
     if len(parts) == 0:
         return None
@@ -200,11 +245,22 @@ def convert_bind(combo, description):
     for m in mods:
         modmask |= MOD_BITS.get(m.strip().lower(), 0)
     key_display = KEY_ALIASES.get(key.lower(), key)
-    return {"key": key_display, "modmask": modmask, "description": description}
+    action, args, app = parse_action(block)
+    return {
+        "key": key_display,
+        "modmask": modmask,
+        "description": description,
+        "action": action,
+        "args": args,
+        "app": app,
+    }
 
 
 def parse_binds_body(body):
-    """Yield (combo, description-or-None) for every bind in a `binds {}` body."""
+    """Yield (combo, description, action block) for every bind in a `binds {}` body.
+
+    The description is "" for an untitled bind and None for one hidden with a null title.
+    """
     i = 0
     n = len(body)
     while i < n:
@@ -242,11 +298,11 @@ def parse_binds_body(body):
         tokens = split_header(header)
         if not tokens:
             continue
-        title = None
+        title = ""
         for tok in tokens[1:]:
             if tok.startswith("hotkey-overlay-title="):
                 title = decode_string(tok.split("=", 1)[1])
-        yield tokens[0], title
+        yield tokens[0], title, body[brace_idx + 1:end_idx]
 
 
 def read_node_header(text, i):
@@ -310,10 +366,10 @@ def collect_binds(path, merged, seen):
             if targets:
                 collect_binds(resolve_include(targets[-1], base_dir), merged, seen)
         elif name == "binds" and block is not None:
-            for combo, title in parse_binds_body(block):
+            for combo, title, action in parse_binds_body(block):
                 ident = combo_identity(combo)
                 # Re-assigning keeps the original position, so overrides stay in their category order
-                merged[ident] = convert_bind(combo, title) if title else None
+                merged[ident] = convert_bind(combo, title, action) if title is not None else None
 
 
 def main():

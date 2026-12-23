@@ -279,7 +279,6 @@
   "Code saved to file": "コードをファイルに保存しました",
   "Online models disallowed\n\nControlled by `policies.ai` config option": "オンラインモデルは許可されていません\n\n`policies.ai` 設定で管理されています",
   "Scroll to change volume": "スクロールで音量調整",
-  "Elements": "要素",
   "%1   •   %2 tasks": "%1   •   %2件のタスク",
   "Download complete": "ダウンロード完了",
   "Please charge!\nAutomatic suspend triggers at %1": "充電してください！\n%1で自動的にサスペンドします",
