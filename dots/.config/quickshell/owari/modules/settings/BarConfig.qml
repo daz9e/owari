@@ -21,6 +21,22 @@ ContentPage {
     }
     
     ContentSection {
+        icon: "web_asset"
+        title: Translation.tr("Active window")
+        ConfigSwitch {
+            buttonIcon: "terminal"
+            text: Translation.tr("Show app icon")
+            checked: Config.options.bar.activeWindow.showIcon
+            onCheckedChanged: {
+                Config.options.bar.activeWindow.showIcon = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("In a terminal, shows the program running inside it")
+            }
+        }
+    }
+
+    ContentSection {
         icon: "spoke"
         title: Translation.tr("Positioning")
 

@@ -260,6 +260,9 @@ Singleton {
                     property bool showScreenRecord: false
                 }
                 property int notchWidth: 210 // Gap in the middle of the horizontal bar when workspaces are hidden, 0 for none
+                property JsonObject activeWindow: JsonObject {
+                    property bool showIcon: true // Logo of the app, or of the program running in a terminal
+                }
                 property JsonObject workspaces: JsonObject {
                     property bool enable: false
                     property bool monochromeIcons: true
