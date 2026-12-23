@@ -42,6 +42,7 @@ in
         alsa.enable = lib.mkDefault true;
         pulse.enable = lib.mkDefault true;
       };
+      networking.hostName = lib.mkDefault "owari";
       networking.networkmanager.enable = lib.mkDefault true;
       hardware.bluetooth.enable = lib.mkDefault true;
       services.accounts-daemon.enable = lib.mkDefault true;
