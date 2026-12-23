@@ -252,6 +252,47 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "music_note"
+        title: Translation.tr("Media")
+        ConfigSwitch {
+            buttonIcon: "check"
+            text: Translation.tr("Show media")
+            checked: Config.options.bar.showMedia
+            onCheckedChanged: {
+                Config.options.bar.showMedia = checked;
+            }
+        }
+    }
+
+    ContentSection {
+        icon: "neurology"
+        title: Translation.tr("AI subscription usage")
+        ConfigSwitch {
+            buttonIcon: "check"
+            text: Translation.tr("Enable")
+            checked: Config.options.bar.aiUsage.enable
+            onCheckedChanged: {
+                Config.options.bar.aiUsage.enable = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Shows how much of your subscription limits is used.\nSupports Claude, Codex, OpenCode Go, GitHub Copilot, Z.AI and Kimi.\nReads the logins of their tools, OpenCode and pi to ask each provider.")
+            }
+        }
+        ConfigSpinBox {
+            icon: "av_timer"
+            text: Translation.tr("Polling interval (m)")
+            enabled: Config.options.bar.aiUsage.enable
+            value: Config.options.bar.aiUsage.fetchInterval
+            from: 1
+            to: 60
+            stepSize: 1
+            onValueChanged: {
+                Config.options.bar.aiUsage.fetchInterval = value;
+            }
+        }
+    }
+
+    ContentSection {
         icon: "workspaces"
         title: Translation.tr("Workspaces")
 

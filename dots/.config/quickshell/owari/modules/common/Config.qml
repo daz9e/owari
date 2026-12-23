@@ -241,6 +241,7 @@ Singleton {
                 property bool showBackground: true
                 property bool verbose: true
                 property bool vertical: false
+                property bool showMedia: true
                 property JsonObject resources: JsonObject {
                     property bool alwaysShowSwap: true
                     property bool alwaysShowCpu: true
@@ -275,6 +276,11 @@ Singleton {
                     property string city: "" // When 'enableGPS' is false
                     property bool useUSCS: false // Instead of metric (SI) units
                     property int fetchInterval: 10 // minutes
+                }
+                property JsonObject aiUsage: JsonObject { // Limits of AI subscriptions, read using the logins of their CLI tools
+                    property bool enable: false
+                    property int fetchInterval: 5 // minutes
+                    property int warningThreshold: 80
                 }
                 property JsonObject indicators: JsonObject {
                     property JsonObject notifications: JsonObject {

@@ -43,10 +43,12 @@ LazyLoader {
             }
             top: {
                 if (!Config.options.bar.vertical) return Appearance.sizes.barHeight;
-                return root.QsWindow?.mapFromItem(
+                const centered = root.QsWindow?.mapFromItem(
                     root.hoverTarget, 
-                    (root.hoverTarget.height - popupBackground.implicitHeight) / 2, 0
+                    0, (root.hoverTarget.height - popupBackground.implicitHeight) / 2
                 ).y;
+                // Keep tall popups on the screen
+                return Math.max(0, Math.min(centered, (popupWindow.screen?.height ?? Infinity) - popupWindow.implicitHeight));
             }
             right: Appearance.sizes.verticalBarWidth
             bottom: Appearance.sizes.barHeight

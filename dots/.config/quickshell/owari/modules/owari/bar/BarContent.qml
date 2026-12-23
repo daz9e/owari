@@ -108,19 +108,39 @@ Item { // Bar content region
         }
         spacing: 4
 
-        BarGroup {
+        RowLayout {
             id: leftCenterGroup
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: root.centerSideModuleWidth
+            width: root.centerSideModuleWidth // Same as the right side, to keep the middle centered
+            spacing: 4
 
-            Resources {
-                alwaysShowAllResources: root.useShortenedForm === 2
-                Layout.fillWidth: root.useShortenedForm === 2
+            Item { // Without media the groups only take the space they need, next to the middle
+                visible: !mediaWidget.visible && root.useShortenedForm < 2
+                Layout.fillWidth: true
             }
 
-            Media {
-                visible: root.useShortenedForm < 2
-                Layout.fillWidth: true
+            BarGroup {
+                Layout.fillWidth: mediaWidget.visible || root.useShortenedForm === 2
+
+                Resources {
+                    alwaysShowAllResources: root.useShortenedForm === 2
+                    Layout.fillWidth: root.useShortenedForm === 2
+                }
+
+                Media {
+                    id: mediaWidget
+                    visible: Config.options.bar.showMedia && root.useShortenedForm < 2
+                    Layout.fillWidth: true
+                }
+            }
+
+            BarGroup { // AI subscription limits
+                id: aiUsageGroup
+                visible: Config.options.bar.aiUsage.enable && AiUsage.available && root.useShortenedForm < 2
+
+                AiUsageIndicator {
+                    maxShown: (mediaWidget.visible || root.useShortenedForm > 0) ? 1 : 3
+                }
             }
         }
 

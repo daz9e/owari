@@ -93,11 +93,25 @@ Item { // Bar content region
                 Layout.fillHeight: false
             }
             
-            HorizontalBarSeparator {}
+            HorizontalBarSeparator {
+                visible: Config.options.bar.showMedia
+            }
 
             VerticalMedia {
+                visible: Config.options.bar.showMedia
                 Layout.fillWidth: true
                 Layout.fillHeight: false
+            }
+        }
+
+        Bar.BarGroup { // AI subscription limits
+            visible: Config.options.bar.aiUsage.enable && AiUsage.available
+            vertical: true
+            padding: 8
+
+            Bar.AiUsageIndicator {
+                vertical: true
+                Layout.fillWidth: true
             }
         }
 
