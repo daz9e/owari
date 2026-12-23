@@ -17,7 +17,18 @@ Scope {
     property bool demo: false
     readonly property string demoPassword: "demo"
 
-    property var sessionCommand: JSON.parse(Quickshell.env("OWARI_GREETER_SESSION") || '["niri-session"]')
+    // Installed sessions, the default one first
+    property var sessions: demo ? [
+        { id: "niri", name: "Niri", command: "niri-session", desktop: "niri" },
+        { id: "plasma", name: "Plasma (Wayland)", command: "startplasma-wayland", desktop: "KDE" },
+        { id: "gnome", name: "GNOME", command: "gnome-session", desktop: "GNOME" },
+    ] : [
+        { id: "niri", name: "Niri", command: "niri-session", desktop: "niri" },
+    ]
+    // Session id by user name, remembered between logins
+    property var userSessions: ({})
+    readonly property int sessionIndex: Math.max(0, sessions.findIndex(s => s.id === userSessions[user]))
+    readonly property var session: sessions[sessionIndex]
     property bool launched: false
     property var users: []
     property int userIndex: 0
@@ -37,6 +48,12 @@ Scope {
             return;
         root.cancel();
         root.userIndex = (root.userIndex + 1) % root.users.length;
+    }
+
+    function selectSession(index) {
+        if (root.busy || root.user === "" || !root.sessions[index])
+            return;
+        root.userSessions = Object.assign({}, root.userSessions, { [root.user]: root.sessions[index].id });
     }
 
     function cancel() {
@@ -103,7 +120,11 @@ Scope {
             demoResetTimer.restart();
         } else if (!root.launched) { // Every screen reports the end of its animation
             root.launched = true;
-            Greetd.launch(root.sessionCommand, ["XDG_SESSION_TYPE=wayland"]);
+            const environment = ["XDG_SESSION_TYPE=wayland"];
+            if (root.session.desktop)
+                environment.push(`XDG_SESSION_DESKTOP=${root.session.id}`, `XDG_CURRENT_DESKTOP=${root.session.desktop}`);
+            // greetd runs this in a shell, so the command line needs no splitting
+            Greetd.launch([root.session.command], environment);
         }
     }
 
@@ -132,6 +153,7 @@ Scope {
             if (root.phase !== GreeterContext.Phase.Checking) // Canceled meanwhile
                 return;
             lastUserFile.setText(root.user);
+            lastSessionsFile.setText(JSON.stringify(root.userSessions));
             root.text = "";
             root.prompt = "";
             root.phase = GreeterContext.Phase.Success;
@@ -167,6 +189,25 @@ Scope {
         id: demoResetTimer
         interval: 900
         onTriggered: root.phase = GreeterContext.Phase.Idle
+    }
+
+    FileView {
+        path: root.demo ? "" : (Quickshell.env("OWARI_GREETER_SESSIONS") || "")
+        printErrors: false
+        onLoaded: root.sessions = JSON.parse(text())
+    }
+    FileView {
+        id: lastSessionsFile
+        path: Quickshell.env("OWARI_GREETER_LAST_SESSIONS") || ""
+        blockWrites: true // The greeter quits right after the login
+        printErrors: false
+        onLoaded: {
+            try {
+                root.userSessions = JSON.parse(text()) ?? {};
+            } catch (e) {
+                console.warn("[Greeter] ignoring the remembered sessions:", e);
+            }
+        }
     }
 
     // Regular accounts that can log in

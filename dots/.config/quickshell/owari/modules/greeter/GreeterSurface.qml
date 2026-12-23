@@ -41,13 +41,28 @@ MouseArea {
     function focusInput() {
         input.forceActiveFocus();
     }
-    onPressed: focusInput()
+    onPressed: {
+        sessionMenuOpen = false;
+        focusInput();
+    }
     Component.onCompleted: {
         focusInput();
         appeared = true;
     }
 
     property bool appeared: false
+
+    property bool sessionMenuOpen: false
+    readonly property bool busy: context.busy
+    onBusyChanged: if (busy) sessionMenuOpen = false
+
+    function stepSession(step) {
+        if (busy || context.sessions.length < 2)
+            return;
+        sessionMenuOpen = true;
+        const count = context.sessions.length;
+        context.selectSession((context.sessionIndex + step + count) % count);
+    }
 
     // Success: 0 is the login screen, 1 is the bare sharp wallpaper
     property real leave: 0
@@ -332,6 +347,7 @@ MouseArea {
 
     // Status and power
     RowLayout {
+        id: statusRow
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
@@ -362,6 +378,19 @@ MouseArea {
                 color: Appearance.colors.colOnLayer0
             }
         }
+        IconAndTextToolbarButton {
+            visible: root.context.sessions.length > 1
+            implicitWidth: contentItem.implicitWidth + 24
+            iconText: "desktop_windows"
+            text: root.context.session.name
+            colBackground: "transparent"
+            colText: Appearance.colors.colOnLayer0
+            onClicked: {
+                if (!root.busy)
+                    root.sessionMenuOpen = !root.sessionMenuOpen;
+                root.focusInput();
+            }
+        }
         PowerButton {
             text: "dark_mode"
             verb: "suspend"
@@ -373,6 +402,80 @@ MouseArea {
         PowerButton {
             text: "power_settings_new"
             verb: "poweroff"
+        }
+    }
+
+    // Session menu, also driven by the up and down keys
+    Rectangle {
+        id: sessionMenu
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: statusRow.top
+            bottomMargin: root.sessionMenuOpen ? 8 : -4
+        }
+        width: sessionColumn.width + 16
+        height: sessionColumn.height + 16
+        radius: Appearance.rounding.normal
+        color: Appearance.m3colors.m3surfaceContainer
+        opacity: root.sessionMenuOpen ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity {
+            NumberAnimation { duration: 150 }
+        }
+        Behavior on anchors.bottomMargin {
+            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+        }
+
+        ColumnLayout {
+            id: sessionColumn
+            anchors.centerIn: parent
+            spacing: 2
+            Repeater {
+                model: root.context.sessions
+                delegate: RippleButton {
+                    id: sessionButton
+                    required property var modelData
+                    required property int index
+                    readonly property color colText: toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.m3colors.m3onSurface
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 180
+                    implicitWidth: sessionName.implicitWidth + 64
+                    implicitHeight: 40
+                    buttonRadius: Appearance.rounding.small
+                    toggled: index === root.context.sessionIndex
+                    colBackgroundToggled: Appearance.colors.colSecondaryContainer
+                    colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
+                    colRippleToggled: Appearance.colors.colSecondaryContainerActive
+                    onClicked: {
+                        root.context.selectSession(index);
+                        root.sessionMenuOpen = false;
+                        root.focusInput();
+                    }
+                    contentItem: Item {
+                        StyledText {
+                            id: sessionName
+                            anchors {
+                                left: parent.left
+                                leftMargin: 8
+                                verticalCenter: parent.verticalCenter
+                            }
+                            text: sessionButton.modelData.name
+                            color: sessionButton.colText
+                        }
+                        MaterialSymbol {
+                            anchors {
+                                right: parent.right
+                                rightMargin: 4
+                                verticalCenter: parent.verticalCenter
+                            }
+                            visible: sessionButton.toggled
+                            text: "check"
+                            iconSize: 20
+                            color: sessionButton.colText
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -400,9 +503,27 @@ MouseArea {
         echoMode: TextInput.Password
         inputMethodHints: Qt.ImhSensitiveData
         readOnly: root.context.busy
-        onTextChanged: if (root.context.text !== text) root.context.text = text
-        onAccepted: root.context.submit()
-        Keys.onEscapePressed: root.context.cancel()
+        onTextChanged: {
+            if (text !== "")
+                root.sessionMenuOpen = false;
+            if (root.context.text !== text)
+                root.context.text = text;
+        }
+        // With the menu open, Enter and Escape only close it
+        onAccepted: {
+            if (root.sessionMenuOpen)
+                root.sessionMenuOpen = false;
+            else
+                root.context.submit();
+        }
+        Keys.onEscapePressed: {
+            if (root.sessionMenuOpen)
+                root.sessionMenuOpen = false;
+            else
+                root.context.cancel();
+        }
+        Keys.onUpPressed: root.stepSession(-1)
+        Keys.onDownPressed: root.stepSession(1)
         Connections {
             target: root.context
             function onTextChanged() {

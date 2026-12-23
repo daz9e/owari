@@ -2,12 +2,30 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.owari.greeter;
+  dmCfg = config.services.displayManager;
   username = config.owari.username;
   stateDir = "/var/lib/owari-greeter";
 
   niri = lib.getExe' cfg.niriPackage "niri";
   quickshellOwari = pkgs.callPackage ./quickshell.nix { };
   shellDir = "${../dots/.config/quickshell}/owari";
+
+  # What the login screen offers, the default session first
+  sessionsFile =
+    if cfg.sessionCommand != null then
+      pkgs.writeText "owari-greeter-sessions.json" (builtins.toJSON [{
+        id = "custom";
+        name = lib.head cfg.sessionCommand;
+        # greetd runs the command in a shell
+        command = lib.escapeShellArgs cfg.sessionCommand;
+        desktop = "";
+      }])
+    else
+      pkgs.runCommand "owari-greeter-sessions.json" { nativeBuildInputs = [ pkgs.python3Minimal ]; } ''
+        python3 ${./greeter-sessions.py} \
+          ${dmCfg.sessionData.desktops}/share/wayland-sessions \
+          ${lib.escapeShellArg (toString dmCfg.defaultSession)} > $out
+      '';
 
   # When the greeter exits, for whatever reason, niri has to go too: greetd then
   # starts the session, or brings the greeter back if it crashed.
@@ -56,8 +74,8 @@ let
     export XDG_CONFIG_HOME=${stateDir}/theme/config
     export XDG_STATE_HOME=${stateDir}/theme/state
     export OWARI_GREETER_LAST_USER=$HOME/last-user
-    # greetd joins the arguments with spaces and runs them in a shell
-    export OWARI_GREETER_SESSION=${lib.escapeShellArg (builtins.toJSON (map lib.escapeShellArg cfg.sessionCommand))}
+    export OWARI_GREETER_LAST_SESSIONS=$HOME/last-sessions.json
+    export OWARI_GREETER_SESSIONS=${sessionsFile}
     export OWARI_XKB_BASE_LST=${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.lst
     # greetd would send the output to the tty; read it with: journalctl -t owari-greeter
     exec ${pkgs.systemd}/bin/systemd-cat -t owari-greeter ${niri} -c ${niriConfig} -- ${runGreeter}
@@ -111,9 +129,15 @@ in
     };
 
     sessionCommand = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ "niri-session" ];
-      description = "Command started after a successful login.";
+      type = lib.types.nullOr (lib.types.nonEmptyListOf lib.types.str);
+      default = null;
+      example = [ "niri-session" ];
+      description = ''
+        Command started after every successful login. By default the login screen
+        offers the installed Wayland sessions
+        ({option}`services.displayManager.sessionPackages`) and preselects
+        {option}`services.displayManager.defaultSession`.
+      '';
     };
 
     niriExtraConfig = lib.mkOption {

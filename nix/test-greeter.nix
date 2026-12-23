@@ -1,4 +1,5 @@
-# Boots a VM and logs in through the real greetd: wrong password, then the right one.
+# Boots a VM and logs in through the real greetd: wrong password, then the right
+# one, into a session picked with the keyboard.
 { pkgs, systemModule }:
 let
   # niri refuses to drive a display without a GPU, but it can run nested in cage.
@@ -9,6 +10,18 @@ let
     export WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_LIBINPUT_NO_DEVICES=1
     exec ${pkgs.cage}/bin/cage -- ${pkgs.niri}/bin/niri "$@"
   '';
+  mkSession = id: name: pkgs.writeTextFile {
+    name = "${id}-session";
+    destination = "/share/wayland-sessions/${id}.desktop";
+    text = ''
+      [Desktop Entry]
+      Name=${name}
+      Exec=sh -c "id -un > /tmp/session-user; echo ${id} \\$XDG_CURRENT_DESKTOP > /tmp/session-id; exec sleep infinity" %U
+      Type=Application
+      DesktopNames=${id};test;
+    '';
+    derivationArgs.passthru.providedSessions = [ id ];
+  };
 in
 pkgs.testers.runNixOSTest {
   name = "owari-greeter";
@@ -18,12 +31,15 @@ pkgs.testers.runNixOSTest {
     owari.greeter = {
       enable = true;
       niriPackage = nestedNiri;
-      sessionCommand = [ "sh" "-c" "id -un > /tmp/session-user; exec sleep infinity" ];
       niriExtraConfig = ''
         binds {
             Mod+P { spawn "sh" "-c" "busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanPowerOff > /tmp/can-power-off"; }
         }
       '';
+    };
+    services.displayManager = {
+      sessionPackages = [ (mkSession "first" "A first session") (mkSession "second" "B second session") ];
+      defaultSession = "first";
     };
     users.users.alice = { isNormalUser = true; password = "secret"; };
     users.users.bob = { isNormalUser = true; password = "hunter2"; };
@@ -53,10 +69,16 @@ pkgs.testers.runNixOSTest {
     machine.fail("test -e /tmp/session-user")
 
     machine.sleep(3)
+    machine.send_key("down")
+    machine.sleep(1)
+    machine.screenshot("3-sessions")
     machine.send_chars("secret\n")
     machine.wait_until_succeeds("grep -x alice /tmp/session-user", timeout=60)
     machine.wait_until_fails("pgrep -u greeter -f greeter.qml", timeout=20)
     machine.succeed("grep -x alice /var/lib/owari-greeter/greeter/last-user")
+
+    machine.succeed("grep -Fx 'second second:test' /tmp/session-id")
+    machine.succeed("grep -F '\"alice\":\"second\"' /var/lib/owari-greeter/greeter/last-sessions.json")
 
     # Theme sync
     machine.succeed(
@@ -74,6 +96,11 @@ pkgs.testers.runNixOSTest {
     machine.wait_until_succeeds("pgrep -u greeter -f greeter.qml", timeout=60)
     machine.sleep(12)
     machine.screenshot("4-themed")
+
+    # The session is remembered
+    machine.succeed("rm /tmp/session-id")
+    machine.send_chars("secret\n")
+    machine.wait_until_succeeds("grep -Fx 'second second:test' /tmp/session-id", timeout=60)
     print(machine.succeed("journalctl -b _UID=$(id -u greeter) --no-pager | tail -60"))
   '';
 }
