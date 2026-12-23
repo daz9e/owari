@@ -25,6 +25,21 @@ Keybinds to start with: `Super`+`/` lists all keybinds, `Super`+`Enter` opens a 
 
 Your own niri settings go to `~/.config/niri/custom.kdl`, which updates do not overwrite.
 
+## Setting up the screen translator
+
+It uses Google Cloud with your own key. Google asks for a payment card even for free usage.
+
+1. Create or select a project in the [Google Cloud Console](https://console.cloud.google.com/)
+   and link a billing account to it.
+2. Enable the [Cloud Vision API](https://console.cloud.google.com/marketplace/product/google/vision.googleapis.com)
+   and the [Cloud Translation API](https://console.cloud.google.com/marketplace/product/google/translate.googleapis.com).
+3. In **IAM & Admin** > **Service Accounts**, create an account with the
+   **Service Usage Consumer** and **Cloud Translation API User** roles.
+4. In that account's **Manage keys**, add a new JSON key. A file is downloaded.
+5. Press `Super`+`Shift`+`T`, click the key button at the bottom and paste the contents of the file.
+
+The key is stored in your keyring, so you can delete the file afterwards.
+
 ## Built with
 
 | Software | Purpose |
