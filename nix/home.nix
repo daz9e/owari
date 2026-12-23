@@ -134,7 +134,7 @@ in
     gnome-keyring
     libsecret
     kdePackages.polkit-kde-agent-1
-    kdePackages.dolphin
+    nautilus
     blueman
     networkmanagerapplet
     btop

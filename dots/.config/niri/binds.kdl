@@ -144,7 +144,7 @@ binds {
     Super+Return hotkey-overlay-title="App: Terminal" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
     Super+T { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
     Ctrl+Alt+T { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'foot' 'kitty -1' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"; }
-    Super+E hotkey-overlay-title="App: File manager" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'dolphin' 'nautilus' 'nemo' 'thunar' 'kitty -1 fish -c yazi'"; }
+    Super+E hotkey-overlay-title="App: File manager" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'nautilus' 'dolphin' 'nemo' 'thunar' 'kitty -1 fish -c yazi'"; }
     Super+W hotkey-overlay-title="App: Browser" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'google-chrome-stable' 'zen-browser' 'firefox' 'brave' 'chromium' 'microsoft-edge-stable' 'opera' 'librewolf'"; }
     Super+C hotkey-overlay-title="App: Code editor" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'windsurf' 'antigravity' 'code' 'codium' 'cursor' 'zed' 'zedit' 'zeditor' 'kate' 'gnome-text-editor' 'emacs' 'command -v nvim && kitty -1 nvim' 'command -v micro && kitty -1 micro'"; }
     Ctrl+Super+Shift+Alt+W hotkey-overlay-title="App: Office software" { spawn-sh "$HOME/.config/niri/scripts/launch_first_available.sh 'wps' 'onlyoffice-desktopeditors' 'libreoffice'"; }

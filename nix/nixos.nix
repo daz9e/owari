@@ -31,6 +31,11 @@ in
       services.dbus.enable = lib.mkDefault true;
       services.gnome.gnome-keyring.enable = lib.mkDefault true;
       services.upower.enable = lib.mkDefault true;
+      # Trash, removable drives and network locations in Nautilus.
+      services.gvfs.enable = lib.mkDefault true;
+      # Other packages (e.g. kitty) also claim directories, so pick explicitly.
+      # A user's own mimeapps.list still takes precedence.
+      xdg.mime.defaultApplications."inode/directory" = lib.mkDefault "org.gnome.Nautilus.desktop";
       services.power-profiles-daemon.enable = lib.mkDefault true;
       services.pipewire = {
         enable = lib.mkDefault true;
