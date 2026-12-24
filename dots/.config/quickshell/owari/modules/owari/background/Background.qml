@@ -35,11 +35,9 @@ Variants {
         visible: GlobalStates.screenLocked || !fullscreenActive || !Config?.options.background.hideWhenFullscreen
 
         // Workspaces
-        property list<var> relevantWindows: Compositor.windows.filter(win => win.monitor == monitor?.name && win.workspace.id >= 0).sort((a, b) => a.workspace.id - b.workspace.id)
-        property int firstWorkspaceId: relevantWindows[0]?.workspace.id || 1
-        property int lastWorkspaceId: relevantWindows[relevantWindows.length - 1]?.workspace.id || 10
+        property list<var> monitorWorkspaces: Compositor.workspacesForMonitor(monitor?.name).sort((a, b) => a.idx - b.idx)
         property int workspaceChunkSize: Config?.options.bar.workspaces.shown ?? 10
-        property int totalWorkspaces: Math.ceil(lastWorkspaceId / workspaceChunkSize) * workspaceChunkSize
+        property int totalWorkspaces: monitorWorkspaces.length
         // Wallpaper
         property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(".mp4") || Config.options.background.wallpaperPath.endsWith(".webm") || Config.options.background.wallpaperPath.endsWith(".mkv") || Config.options.background.wallpaperPath.endsWith(".avi") || Config.options.background.wallpaperPath.endsWith(".mov")
         property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
@@ -136,7 +134,7 @@ Variants {
                 cache: false
                 smooth: false
 
-                property int workspaceIndex: (bgRoot.monitor?.activeWorkspace?.id ?? 1) - 1
+                property int workspaceIndex: Math.max(0, bgRoot.monitorWorkspaces.findIndex(ws => ws.active))
                 property real middleFraction: 0.5
                 property real fraction: {
                     // 0 - start of the picture

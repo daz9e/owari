@@ -126,10 +126,10 @@ binds {
     Super+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Super+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
 
-    // Scratchpad (niri named workspace)
+    // Scratchpad (a named workspace, created on demand)
     Super+S hotkey-overlay-title="Workspace: Toggle scratchpad" { spawn-sh "$HOME/.config/niri/scripts/toggle-scratchpad.sh"; }
     Ctrl+Super+S { spawn-sh "$HOME/.config/niri/scripts/toggle-scratchpad.sh"; }
-    Super+Alt+S hotkey-overlay-title="Window: Send to scratchpad" { move-window-to-workspace "scratchpad" focus=false; }
+    Super+Alt+S hotkey-overlay-title="Window: Send to scratchpad" { spawn-sh "$HOME/.config/niri/scripts/toggle-scratchpad.sh send"; }
 
     // ------------------------------------------------------------------
     // Session

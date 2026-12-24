@@ -285,7 +285,7 @@ Singleton {
                 property JsonObject workspaces: JsonObject {
                     property bool enable: false
                     property bool monochromeIcons: true
-                    property int shown: 10
+                    property int shown: 10 // At most this many at once, further ones go to the next page
                     property bool showAppIcons: true
                     property bool alwaysShowNumbers: false
                     property int showNumberDelay: 300 // milliseconds

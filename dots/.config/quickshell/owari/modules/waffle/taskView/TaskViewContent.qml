@@ -261,8 +261,8 @@ Rectangle {
                 model: IndexModel {
                     id: workspaceIndexModel
                     count: {
-                        const maxWorkspaceId = Math.max.apply(null, Compositor.workspaces.map(ws => ws.id));
-                        return Math.max(maxWorkspaceId, 10);
+                        // The last one is the empty workspace niri always keeps, shown as "New desktop".
+                        return Math.max(1, ...Compositor.workspaces.map(ws => ws.id));
                     }
                 }
                 delegate: TaskViewWorkspace {

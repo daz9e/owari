@@ -12,8 +12,17 @@ NestableObject {
     readonly property int activeWorkspace: monitor?.activeWorkspace?.id ?? 1
     readonly property bool currentWorkspaceNotFake: activeWindow !== null
     readonly property int fakeWorkspace: currentWorkspaceNotFake ? -9999 : activeWorkspace
-    readonly property int shownCount: C.Config.options.bar.workspaces.shown
-    readonly property int group: Math.floor((activeWorkspace - 1) / shownCount)
+    // niri workspaces are dynamic: only list the ones that exist, split into pages.
+    readonly property int pageSize: Math.max(1, C.Config.options.bar.workspaces.shown)
+    readonly property var allWorkspaceIds: Compositor.workspaces
+        .filter(ws => !root.monitor?.name || ws.output === root.monitor.name)
+        .map(ws => ws.id)
+        .sort((a, b) => a - b)
+    readonly property int activeIndex: Math.max(0, allWorkspaceIds.indexOf(activeWorkspace))
+    readonly property int group: Math.floor(activeIndex / pageSize)
+    readonly property int activeIndexInGroup: activeIndex % pageSize
+    readonly property var workspaceIds: allWorkspaceIds.slice(group * pageSize, (group + 1) * pageSize)
+    readonly property int shownCount: workspaceIds.length
     readonly property string specialWorkspaceName: "special"
     readonly property bool specialWorkspaceActive: Compositor.specialWorkspaceActive
         && (!Compositor.specialWorkspace?.output || !root.monitor?.name || Compositor.specialWorkspace.output === root.monitor.name)
@@ -24,11 +33,8 @@ NestableObject {
         return root.biggestWindowForWorkspace(wsId);
     })
 
-    function getWorkspaceId(group, index) {
-        return group * root.shownCount + index + 1;
-    }
     function getWorkspaceIdAt(index) {
-        return root.getWorkspaceId(root.group, index);
+        return root.workspaceIds[index] ?? -1;
     }
 
     function biggestWindowForWorkspace(wsId) {
@@ -45,15 +51,11 @@ NestableObject {
 
     function updateWorkspaceOccupied() {
         const monitorName = root.monitor?.name;
-        root.occupied = Array.from({
-            length: root.shownCount
-        }, (_, i) => {
-            const thisWorkspaceId = getWorkspaceId(root.group, i);
+        root.occupied = root.workspaceIds.map(thisWorkspaceId => {
             const ws = Compositor.workspaces.find(w => w.id === thisWorkspaceId && (!monitorName || w.output === monitorName));
             if (!ws)
                 return false;
-            // Regular niri workspaces are dynamic; named "1".."10" workspaces are always
-            // present, so treat them as occupied only when active or containing windows.
+            // niri always keeps an empty workspace at the end, and named ones can be empty too.
             const hasWindow = Compositor.windows.some(w => w.monitor === monitorName && w.workspace.id === thisWorkspaceId);
             return ws.active || hasWindow;
         });
@@ -74,7 +76,7 @@ NestableObject {
         }
     }
 
-    onGroupChanged: {
+    onWorkspaceIdsChanged: {
         updateWorkspaceOccupied();
     }
 }

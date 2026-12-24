@@ -92,7 +92,7 @@ Singleton {
     }
 
     function focusWorkspaceNumber(number) {
-        // Static workspaces "1".."10" are declared in the niri config.
+        // By index: niri workspaces are dynamic.
         action(["focus-workspace", number]);
     }
 
@@ -171,15 +171,9 @@ Singleton {
         moveWindowToWorkspace(windowId, number, follow);
     }
 
-    function moveWindowToScratchpad(windowId) {
-        moveWindowToWorkspace(windowId, scratchpadName, false);
-    }
-
     function toggleScratchpad() {
-        if (specialWorkspaceActive)
-            focusWorkspacePrevious();
-        else
-            focusWorkspace(scratchpadName);
+        // The script also creates and removes the scratchpad workspace.
+        Quickshell.execDetached(["bash", "-c", '"${XDG_CONFIG_HOME:-$HOME/.config}/niri/scripts/toggle-scratchpad.sh"']);
     }
 
     function setColumnWidth(change) {
