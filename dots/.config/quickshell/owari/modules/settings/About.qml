@@ -5,160 +5,119 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.settings.components
 
-ContentPage {
-    forceWidth: true
+SettingsPage {
+    id: root
+    title: Translation.tr("About")
 
-    ContentSection {
-        icon: "box"
-        title: Translation.tr("Distro")
-        
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
+    component Project: SettingsRow {
+        id: project
+        property string logo
+        property string name
+        property string details
+        default property alias buttons: buttonFlow.data
+
+        control: RowLayout {
             spacing: 20
-            Layout.topMargin: 10
-            Layout.bottomMargin: 10
+
             IconImage {
-                implicitSize: 80
-                source: Quickshell.iconPath(SystemInfo.logo)
+                implicitSize: 72
+                source: Quickshell.iconPath(project.logo)
             }
             ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter
-                // spacing: 10
+                Layout.fillWidth: true
+                spacing: 4
+
                 StyledText {
-                    text: SystemInfo.distroName
+                    text: project.name
                     font.pixelSize: Appearance.font.pixelSize.title
+                    color: Appearance.colors.colOnLayer2
                 }
                 StyledText {
-                    font.pixelSize: Appearance.font.pixelSize.normal
-                    text: SystemInfo.homeUrl
-                    textFormat: Text.MarkdownText
-                    onLinkActivated: (link) => {
-                        Qt.openUrlExternally(link)
-                    }
-                    PointingHandLinkHover {}
+                    Layout.fillWidth: true
+                    text: project.details
+                    color: Appearance.colors.colOnLayer1
+                    elide: Text.ElideRight
+                }
+                Flow {
+                    id: buttonFlow
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    spacing: 8
                 }
             }
         }
+    }
 
-        Flow {
-            Layout.fillWidth: true
-            spacing: 5
+    SettingsCard {
+        title: Translation.tr("Shell")
 
-            RippleButtonWithIcon {
+        Project {
+            logo: "owari"
+            name: "Owari"
+            details: "github.com/daz9e/owari"
+
+            SettingsButton {
                 materialIcon: "auto_stories"
                 mainText: Translation.tr("Documentation")
-                onClicked: {
-                    Qt.openUrlExternally(SystemInfo.documentationUrl)
-                }
+                onClicked: Qt.openUrlExternally("https://github.com/daz9e/owari#readme")
             }
-            RippleButtonWithIcon {
-                materialIcon: "support"
-                mainText: Translation.tr("Help & Support")
-                onClicked: {
-                    Qt.openUrlExternally(SystemInfo.supportUrl)
-                }
-            }
-            RippleButtonWithIcon {
+            SettingsButton {
                 materialIcon: "bug_report"
                 mainText: Translation.tr("Report a Bug")
-                onClicked: {
-                    Qt.openUrlExternally(SystemInfo.bugReportUrl)
-                }
+                onClicked: Qt.openUrlExternally("https://github.com/daz9e/owari/issues")
             }
-            RippleButtonWithIcon {
-                materialIcon: "policy"
-                materialIconFill: false
-                mainText: Translation.tr("Privacy Policy")
-                onClicked: {
-                    Qt.openUrlExternally(SystemInfo.privacyPolicyUrl)
-                }
-            }
-            
         }
-
     }
-    ContentSection {
-        icon: "folder_managed"
-        title: Translation.tr("Dotfiles")
 
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 20
-            Layout.topMargin: 10
-            Layout.bottomMargin: 10
-            IconImage {
-                implicitSize: 80
-                source: Quickshell.iconPath("owari")
-            }
-            ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter
-                // spacing: 10
-                StyledText {
-                    text: Translation.tr("Owari")
-                    font.pixelSize: Appearance.font.pixelSize.title
-                }
-                StyledText {
-                    text: "https://github.com/daz9e/owari"
-                    font.pixelSize: Appearance.font.pixelSize.normal
-                    textFormat: Text.MarkdownText
-                    onLinkActivated: (link) => {
-                        Qt.openUrlExternally(link)
-                    }
-                    PointingHandLinkHover {}
-                }
-            }
-        }
+    SettingsCard {
+        title: Translation.tr("System")
 
-        Flow {
-            Layout.fillWidth: true
-            spacing: 5
+        Project {
+            logo: SystemInfo.logo
+            name: SystemInfo.distroName
+            details: SystemInfo.homeUrl
 
-            RippleButtonWithIcon {
+            SettingsButton {
                 materialIcon: "auto_stories"
                 mainText: Translation.tr("Documentation")
-                onClicked: {
-                    Qt.openUrlExternally("https://github.com/daz9e/owari#readme")
-                }
+                onClicked: Qt.openUrlExternally(SystemInfo.documentationUrl)
             }
-            RippleButtonWithIcon {
-                materialIcon: "adjust"
-                materialIconFill: false
-                mainText: Translation.tr("Issues")
-                onClicked: {
-                    Qt.openUrlExternally("https://github.com/daz9e/owari/issues")
-                }
+            SettingsButton {
+                materialIcon: "support"
+                mainText: Translation.tr("Help & Support")
+                onClicked: Qt.openUrlExternally(SystemInfo.supportUrl)
+            }
+            SettingsButton {
+                materialIcon: "bug_report"
+                mainText: Translation.tr("Report a Bug")
+                onClicked: Qt.openUrlExternally(SystemInfo.bugReportUrl)
+            }
+            SettingsButton {
+                materialIcon: "policy"
+                mainText: Translation.tr("Privacy Policy")
+                onClicked: Qt.openUrlExternally(SystemInfo.privacyPolicyUrl)
             }
         }
     }
-    ContentSection {
-        icon: "history_edu"
+
+    SettingsCard {
         title: Translation.tr("Credits")
 
-        StyledText {
-            Layout.fillWidth: true
-            text: Translation.tr("Based on illogical-impulse by end-4")
-            font.pixelSize: Appearance.font.pixelSize.normal
-            wrapMode: Text.WordWrap
-        }
+        SettingsRow {
+            icon: "history_edu"
+            title: Translation.tr("Based on illogical-impulse by end-4")
 
-        Flow {
-            Layout.fillWidth: true
-            spacing: 5
-
-            RippleButtonWithIcon {
+            SettingsButton {
                 materialIcon: "code"
                 mainText: Translation.tr("Original project")
-                onClicked: {
-                    Qt.openUrlExternally("https://github.com/end-4/dots-hyprland")
-                }
+                onClicked: Qt.openUrlExternally("https://github.com/end-4/dots-hyprland")
             }
-            RippleButtonWithIcon {
+            SettingsButton {
                 materialIcon: "favorite"
-                mainText: Translation.tr("Support the original author")
-                onClicked: {
-                    Qt.openUrlExternally("https://github.com/sponsors/end-4")
-                }
+                mainText: Translation.tr("Support")
+                onClicked: Qt.openUrlExternally("https://github.com/sponsors/end-4")
             }
         }
     }

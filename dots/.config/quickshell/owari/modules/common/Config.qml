@@ -9,6 +9,7 @@ Singleton {
     id: root
     property string filePath: Directories.shellConfigPath
     property alias options: configOptionsJsonAdapter
+    property var defaults: ({}) // Plain copy of the options as declared below, before the config file is read
     property bool ready: false
     property int readWriteDelay: 50 // milliseconds
     property bool blockWrites: false
@@ -41,6 +42,26 @@ Singleton {
         }
 
         obj[keys[keys.length - 1]] = convertedValue;
+    }
+
+    function toPlainObject(node) {
+        if (Array.isArray(node) || node?.length !== undefined && typeof node === "object") return JSON.parse(JSON.stringify(node)); // Lists would stay live
+        if (!(node instanceof QtObject)) return node;
+        const result = {};
+        for (const name in node) {
+            if (name === "objectName" || typeof node[name] === "function") continue;
+            result[name] = toPlainObject(node[name]);
+        }
+        return result;
+    }
+
+    // Write pending changes right away, for when the process is about to quit
+    function flush() {
+        if (!fileWriteTimer.running) return;
+        fileWriteTimer.stop();
+        root.blockWrites = true;
+        configFileView.writeAdapter();
+        root.blockWrites = false;
     }
 
     Timer {
@@ -77,6 +98,7 @@ Singleton {
 
         JsonAdapter {
             id: configOptionsJsonAdapter
+            Component.onCompleted: root.defaults = root.toPlainObject(this)
 
             property string panelFamily: "owari" // "owari", "waffle"
 
