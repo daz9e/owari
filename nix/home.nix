@@ -80,6 +80,7 @@ in
     kde-material-you-colors
     fish
     starship
+    fastfetch
     eza
     fuzzel
     wlogout
@@ -183,6 +184,7 @@ in
     "code-flags.conf".source = dotsConfig + "/code-flags.conf";
     "darklyrc".source = dotsConfig + "/darklyrc";
     "dolphinrc".source = dotsConfig + "/dolphinrc";
+    "fastfetch/config.jsonc".source = dotsConfig + "/fastfetch/config.jsonc";
     "fish/config.fish".source = dotsConfig + "/fish/config.fish";
     "fish/auto-niri.fish".source = dotsConfig + "/fish/auto-niri.fish";
     "fontconfig/fonts.conf".source = dotsConfig + "/fontconfig/fonts.conf";
