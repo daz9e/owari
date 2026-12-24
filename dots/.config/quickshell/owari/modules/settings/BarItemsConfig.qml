@@ -78,6 +78,12 @@ SettingsPage {
             description: Translation.tr("Turn off for a shorter bar")
         }
         SettingsSwitch {
+            key: "bar.activeWindow.showIcon"
+            icon: "web_asset"
+            title: Translation.tr("Icon of the active app")
+            description: Translation.tr("In a terminal, shows the program running inside it")
+        }
+        SettingsSwitch {
             key: "bar.showMedia"
             icon: "music_note"
             title: Translation.tr("Playing media")

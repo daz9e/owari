@@ -32,6 +32,7 @@
 
       packages = forAllSystems (pkgs: {
         quickshell-owari = pkgs.callPackage ./nix/quickshell.nix { };
+        owari-app-icons = pkgs.callPackage ./nix/app-icons.nix { };
         owari-python-env = pkgs.callPackage ./nix/python-env.nix { };
         owari-dictation-env = pkgs.callPackage ./nix/dictation-env.nix { };
         default = pkgs.callPackage ./nix/quickshell.nix { };

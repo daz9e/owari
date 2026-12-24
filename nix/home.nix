@@ -3,6 +3,7 @@ let
   owariFonts = import ./fonts.nix { inherit pkgs; };
   quickshellOwari = pkgs.callPackage ./quickshell.nix { };
   pythonEnv = pkgs.callPackage ./python-env.nix { };
+  appIcons = pkgs.callPackage ./app-icons.nix { };
 
   dotsConfig = ../dots/.config;
   dotsData = ../dots/.local/share;
@@ -217,6 +218,7 @@ in
   xdg.stateFile."quickshell/.venv".source = pythonEnv;
 
   xdg.dataFile = {
+    "owari/app-icons".source = appIcons;
     "icons/owari.svg".source = dotsData + "/icons/owari.svg";
     "konsole/Profile 1.profile".source = dotsData + "/konsole/Profile 1.profile";
     "kxmlgui5/konsole/sessionui.rc".source = dotsData + "/kxmlgui5/konsole/sessionui.rc";
