@@ -51,6 +51,7 @@ Singleton {
             "copilot": "github-copilot-symbolic.svg",
             "zai": "zai-symbolic.svg",
             "kimi": "kimi-symbolic.svg",
+            "antigravity": "google-gemini-symbolic.svg",
         })[provider.id] ?? "spark-symbolic.svg";
     }
 

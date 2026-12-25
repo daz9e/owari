@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Print the usage limits of AI subscriptions as JSON.
 
-Supports Claude, Codex, OpenCode Go, GitHub Copilot, Z.AI and Kimi. Reuses the logins
-that their own tools, OpenCode and pi already keep on disk.
+Supports Claude, Codex, OpenCode Go, GitHub Copilot, Z.AI, Kimi and Antigravity.
+Reuses the logins that their own tools, OpenCode and pi already keep on disk.
 Credentials are only ever read: an expired token is reported as such and left for
 its own tool to renew, since refreshing it here could log that tool out.
 
@@ -14,7 +14,9 @@ import argparse
 import base64
 import json
 import os
+import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import time
@@ -188,6 +190,17 @@ def kimi_credentials():
     )
 
 
+def antigravity_credentials():
+    agy = shutil.which("agy")
+    if not agy:
+        return []
+    try:
+        status = subprocess.run([agy, "login", "--status"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=TIMEOUT)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return credential("agy", agy) if status.returncode == 0 else []
+
+
 # Responses: each parser returns a list of {kind, label, percent, resetsAt (unix seconds or None)}
 
 
@@ -315,6 +328,32 @@ def parse_kimi(data):
     return windows
 
 
+def fetch_antigravity(_, login):
+    result = subprocess.run([login["token"], "usage", "--json"], capture_output=True, text=True, timeout=TIMEOUT)
+    if result.returncode != 0:
+        raise OSError(result.stderr.strip() or f"agy exited with {result.returncode}")
+    data = as_dict(json.loads(result.stdout))
+    if data.get("status") != "SUCCESS":
+        raise ValueError("agy usage failed")
+    return data
+
+
+def parse_antigravity(data):
+    groups = [as_dict(g) for g in as_dict(as_dict(data.get("command")).get("data")).get("groups") or []]
+    gemini = [g for g in groups if "gemini" in str(g.get("name") or "").lower()]
+    order = {"5h": 0, "weekly": 1, "monthly": 2}
+    windows = []
+    for group in gemini or groups[:1]:
+        buckets = sorted(map(as_dict, group.get("buckets") or []), key=lambda b: order.get(b.get("window"), 3))
+        for bucket in buckets:
+            raw_window = bucket.get("window")
+            kind = {"5h": "session", "weekly": "weekly", "monthly": "monthly"}.get(raw_window, raw_window)
+            remaining = number(bucket.get("remaining_fraction"))
+            if isinstance(kind, str) and kind and remaining is not None:
+                windows += window(kind, (1 - remaining) * 100, bucket.get("reset_time"))
+    return windows
+
+
 PROVIDERS = [
     {
         "id": "claude",
@@ -370,6 +409,13 @@ PROVIDERS = [
         "credentials": kimi_credentials,
         "parse": parse_kimi,
     },
+    {
+        "id": "antigravity",
+        "name": "Antigravity",
+        "credentials": antigravity_credentials,
+        "fetch": fetch_antigravity,
+        "parse": parse_antigravity,
+    },
 ]
 
 
@@ -423,7 +469,7 @@ def update(provider, cached, max_age):
         if login["expires"] and login["expires"] <= now:
             continue
         try:
-            windows = provider["parse"](request(provider, login))
+            windows = provider["parse"](provider.get("fetch", request)(provider, login))
         except urllib.error.HTTPError as error:
             if error.code in (401, 403):
                 entry["error"] = "expired"
@@ -434,7 +480,7 @@ def update(provider, cached, max_age):
             else:
                 entry["error"] = "unavailable"
             return entry
-        except (OSError, ValueError, TypeError, AttributeError):
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
             entry["error"] = "unavailable"
             return entry
         if not windows:
