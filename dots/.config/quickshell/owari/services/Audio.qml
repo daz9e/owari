@@ -50,11 +50,11 @@ Singleton {
 
     // Controls
     function toggleMute() {
-        Audio.sink.audio.muted = !Audio.sink.audio.muted
+        if (Audio.sink?.audio) Audio.sink.audio.muted = !Audio.sink.audio.muted
     }
 
     function toggleMicMute() {
-        Audio.source.audio.muted = !Audio.source.audio.muted
+        if (Audio.source?.audio) Audio.source.audio.muted = !Audio.source.audio.muted
     }
 
     function incrementVolume() {
