@@ -25,7 +25,7 @@ Item {
             value: {
                 return TimerService.pomodoroSecondsLeft / TimerService.pomodoroLapDuration;
             }
-            implicitSize: 200
+            implicitSize: 180
             enableAnimation: true
 
             ColumnLayout {
@@ -52,7 +52,7 @@ Item {
 
             Rectangle {
                 radius: Appearance.rounding.full
-                color: Appearance.colors.colLayer2
+                color: Appearance.colors.colLayer3
                 
                 anchors {
                     right: parent.right
@@ -64,7 +64,7 @@ Item {
                 StyledText {
                     id: cycleText
                     anchors.centerIn: parent
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colOnLayer3
                     text: TimerService.pomodoroCycle + 1
                 }
             }

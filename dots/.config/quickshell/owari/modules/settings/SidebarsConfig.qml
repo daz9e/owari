@@ -10,25 +10,6 @@ SettingsPage {
     SettingsCard {
         title: Translation.tr("Right sidebar")
 
-        SettingsChoice {
-            key: "sidebar.quickToggles.style"
-            icon: "action_key"
-            title: Translation.tr("Quick toggles")
-            options: [
-                { value: "android", displayName: Translation.tr("Android") },
-                { value: "classic", displayName: Translation.tr("Classic") }
-            ]
-        }
-        SettingsSlider {
-            visible: Config.options.sidebar.quickToggles.style === "android"
-            key: "sidebar.quickToggles.android.columns"
-            icon: "splitscreen_left"
-            title: Translation.tr("Columns")
-            from: 1
-            to: 8
-            stepSize: 1
-            percent: false
-        }
         SettingsSwitch {
             key: "sidebar.keepRightSidebarLoaded"
             icon: "bolt"
@@ -41,24 +22,16 @@ SettingsPage {
         title: Translation.tr("Sliders")
 
         SettingsSwitch {
-            key: "sidebar.quickSliders.enable"
-            icon: "tune"
-            title: Translation.tr("Show sliders")
-        }
-        SettingsSwitch {
-            visible: Config.options.sidebar.quickSliders.enable
             key: "sidebar.quickSliders.showBrightness"
             icon: "brightness_6"
             title: Translation.tr("Brightness")
         }
         SettingsSwitch {
-            visible: Config.options.sidebar.quickSliders.enable
             key: "sidebar.quickSliders.showVolume"
             icon: "volume_up"
             title: Translation.tr("Volume")
         }
         SettingsSwitch {
-            visible: Config.options.sidebar.quickSliders.enable
             key: "sidebar.quickSliders.showMic"
             icon: "mic"
             title: Translation.tr("Microphone")

@@ -6,13 +6,10 @@ import QtQuick
 import QtQuick.Layouts
 
 Item {
-    // Layout.topMargin: 10
-    anchors.topMargin: 10
     property int monthShift: 0
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
-    width: calendarColumn.width
-    implicitHeight: calendarColumn.height + 10 * 2
+    implicitHeight: calendarColumn.implicitHeight
 
     Keys.onPressed: (event) => {
         if ((event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)
@@ -38,8 +35,9 @@ Item {
 
     ColumnLayout {
         id: calendarColumn
-        anchors.centerIn: parent
-        spacing: 5
+        readonly property real daySpacing: (width - 7 * 34) / 6 // Spreads the days over the whole width
+        anchors.fill: parent
+        spacing: 2
 
         // Calendar header
         RowLayout {
@@ -86,9 +84,7 @@ Item {
         // Week days row
         RowLayout {
             id: weekDaysRow
-            Layout.alignment: Qt.AlignHCenter
-            Layout.fillHeight: false
-            spacing: 5
+            spacing: calendarColumn.daySpacing
             Repeater {
                 model: CalendarLayout.weekDays
                 delegate: CalendarDayButton {
@@ -106,9 +102,7 @@ Item {
             // model: calendarLayout
             model: 6
             delegate: RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillHeight: false
-                spacing: 5
+                spacing: calendarColumn.daySpacing
                 Repeater {
                     model: Array(7).fill(modelData)
                     delegate: CalendarDayButton {

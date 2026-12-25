@@ -9,13 +9,11 @@ RippleButton {
     property int isToday
     property bool bold
 
-    Layout.fillWidth: false
-    Layout.fillHeight: false
-    implicitWidth: 38; 
-    implicitHeight: 38;
+    implicitWidth: 34
+    implicitHeight: 34
 
     toggled: (isToday == 1)
-    buttonRadius: Appearance.rounding.small
+    buttonRadius: Appearance.rounding.full
     
     contentItem: StyledText {
         anchors.fill: parent

@@ -1,299 +1,128 @@
+pragma ComponentBehavior: Bound
+import QtQuick
 import qs
-import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Bluetooth
-import qs.modules.owari.sidebarRight.quickToggles
-import qs.modules.owari.sidebarRight.quickToggles.classicStyle
-
-import qs.modules.owari.sidebarRight.bluetoothDevices
-import qs.modules.owari.sidebarRight.nightLight
-import qs.modules.owari.sidebarRight.volumeMixer
-import qs.modules.owari.sidebarRight.wifiNetworks
+import qs.modules.owari.sidebarRight.pages
 
 Item {
     id: root
-    property int sidebarWidth: Appearance.sizes.sidebarWidth
-    property int sidebarPadding: 10
-    property string settingsQmlPath: Quickshell.shellPath("settings.qml")
-    property bool showAudioOutputDialog: false
-    property bool showAudioInputDialog: false
-    property bool showBluetoothDialog: false
-    property bool showNightLightDialog: false
-    property bool showWifiDialog: false
-    property bool editMode: false
+    property string page: "home"
+
+    readonly property var pageComponents: ({
+        home: homePage,
+        wifi: wifiPage,
+        bluetooth: bluetoothPage,
+        sound: soundPage,
+        display: displayPage,
+        today: todayPage
+    })
+
+    function openPage(page) {
+        root.page = page;
+    }
+
+    Keys.onEscapePressed: event => {
+        event.accepted = page !== "home"; // On the home page Esc closes the sidebar
+        openPage("home");
+    }
 
     Connections {
         target: GlobalStates
         function onSidebarRightOpenChanged() {
-            if (!GlobalStates.sidebarRightOpen) {
-                root.showWifiDialog = false;
-                root.showBluetoothDialog = false;
-                root.showAudioOutputDialog = false;
-                root.showAudioInputDialog = false;
-            }
+            if (GlobalStates.sidebarRightOpen) pageLoader.focusPage();
+            else root.openPage("home"); // Also stops looking for Bluetooth devices
         }
     }
 
-    implicitHeight: sidebarRightBackground.implicitHeight
-    implicitWidth: sidebarRightBackground.implicitWidth
-
     StyledRectangularShadow {
-        target: sidebarRightBackground
+        target: background
     }
     Rectangle {
-        id: sidebarRightBackground
-
+        id: background
         anchors.fill: parent
-        implicitHeight: parent.height - Appearance.sizes.gapsOut * 2
-        implicitWidth: sidebarWidth - Appearance.sizes.gapsOut * 2
         color: Appearance.colors.colLayer0
         border.width: 1
         border.color: Appearance.colors.colLayer0Border
         radius: Appearance.rounding.screenRounding - Appearance.sizes.gapsOut + 1
 
-        ColumnLayout {
+        Loader {
+            id: pageLoader
             anchors.fill: parent
-            anchors.margins: sidebarPadding
-            spacing: sidebarPadding
+            anchors.margins: 10
+            focus: true
+            sourceComponent: root.pageComponents[root.page]
 
-            SystemButtonRow {
-                Layout.fillHeight: false
-                Layout.fillWidth: true
-                // Layout.margins: 10
-                Layout.topMargin: 5
-                Layout.bottomMargin: 0
+            function focusPage() {
+                if (root.page === "home") item.focusSearch();
+                else root.forceActiveFocus(); // For Esc
             }
 
-            Loader {
-                id: slidersLoader
-                Layout.fillWidth: true
-                visible: active
-                active: {
-                    const configQuickSliders = Config.options.sidebar.quickSliders
-                    if (!configQuickSliders.enable) return false
-                    if (!configQuickSliders.showMic && !configQuickSliders.showVolume && !configQuickSliders.showBrightness) return false;
-                    return true;
+            onLoaded: {
+                if (!GlobalStates.sidebarRightOpen) return;
+                focusPage();
+                enterAnimation.restart();
+            }
+            transform: Translate {
+                id: slide
+            }
+
+            ParallelAnimation {
+                id: enterAnimation
+                NumberAnimation {
+                    target: slide
+                    property: "x"
+                    from: root.page === "home" ? -40 : 40 // Back or forward
+                    to: 0
+                    duration: Appearance.animation.elementMoveEnter.duration
+                    easing.type: Appearance.animation.elementMoveEnter.type
+                    easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve
                 }
-                sourceComponent: QuickSliders {}
-            }
-
-            LoaderedQuickPanelImplementation {
-                styleName: "classic"
-                sourceComponent: ClassicQuickPanel {}
-            }
-
-            LoaderedQuickPanelImplementation {
-                styleName: "android"
-                sourceComponent: AndroidQuickPanel {
-                    editMode: root.editMode
+                NumberAnimation {
+                    target: pageLoader
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: Appearance.animation.elementMoveFast.duration
                 }
-            }
-
-            CenterWidgetGroup {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-            }
-
-            BottomWidgetGroup {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillHeight: false
-                Layout.fillWidth: true
-                Layout.preferredHeight: implicitHeight
             }
         }
     }
 
-    ToggleDialog {
-        shownPropertyString: "showAudioOutputDialog"
-        dialog: VolumeDialog {
-            isSink: true
+    Component {
+        id: homePage
+        HomePage {
+            onPageRequested: page => root.openPage(page)
         }
     }
-
-    ToggleDialog {
-        shownPropertyString: "showAudioInputDialog"
-        dialog: VolumeDialog {
-            isSink: false
+    Component {
+        id: wifiPage
+        WifiPage {
+            onBack: root.openPage("home")
         }
     }
-
-    ToggleDialog {
-        shownPropertyString: "showBluetoothDialog"
-        dialog: BluetoothDialog {}
-        onShownChanged: {
-            if (!shown) {
-                Bluetooth.defaultAdapter.discovering = false;
-            } else {
-                Bluetooth.defaultAdapter.enabled = true;
-                Bluetooth.defaultAdapter.discovering = true;
-            }
+    Component {
+        id: bluetoothPage
+        BluetoothPage {
+            onBack: root.openPage("home")
         }
     }
-
-    ToggleDialog {
-        shownPropertyString: "showNightLightDialog"
-        dialog: NightLightDialog {}
-    }
-
-    ToggleDialog {
-        shownPropertyString: "showWifiDialog"
-        dialog: WifiDialog {}
-        onShownChanged: {
-            if (!shown) return;
-            Network.enableWifi();
-            Network.rescanWifi();
+    Component {
+        id: soundPage
+        SoundPage {
+            onBack: root.openPage("home")
         }
     }
-
-    component ToggleDialog: Loader {
-        id: toggleDialogLoader
-        required property string shownPropertyString
-        property alias dialog: toggleDialogLoader.sourceComponent
-        readonly property bool shown: root[shownPropertyString]
-        anchors.fill: parent
-
-        onShownChanged: if (shown) toggleDialogLoader.active = true;
-        active: shown
-        onActiveChanged: {
-            if (active) {
-                item.show = true;
-                item.forceActiveFocus();
-            }
-        }
-        Connections {
-            target: toggleDialogLoader.item
-            function onDismiss() {
-                toggleDialogLoader.item.show = false
-                root[toggleDialogLoader.shownPropertyString] = false;
-            }
-            function onVisibleChanged() {
-                if (!toggleDialogLoader.item.visible && !root[toggleDialogLoader.shownPropertyString]) toggleDialogLoader.active = false;
-            }
+    Component {
+        id: displayPage
+        DisplayPage {
+            onBack: root.openPage("home")
         }
     }
-
-    component LoaderedQuickPanelImplementation: Loader {
-        id: quickPanelImplLoader
-        required property string styleName
-        Layout.alignment: item?.Layout.alignment ?? Qt.AlignHCenter
-        Layout.fillWidth: item?.Layout.fillWidth ?? false
-        visible: active
-        active: Config.options.sidebar.quickToggles.style === styleName
-        Connections {
-            target: quickPanelImplLoader.item
-            function onOpenAudioOutputDialog() {
-                root.showAudioOutputDialog = true;
-            }
-            function onOpenAudioInputDialog() {
-                root.showAudioInputDialog = true;
-            }
-            function onOpenBluetoothDialog() {
-                root.showBluetoothDialog = true;
-            }
-            function onOpenNightLightDialog() {
-                root.showNightLightDialog = true;
-            }
-            function onOpenWifiDialog() {
-                root.showWifiDialog = true;
-            }
-        }
-    }
-
-    component SystemButtonRow: Item {
-        implicitHeight: Math.max(uptimeContainer.implicitHeight, systemButtonsRow.implicitHeight)
-
-        Rectangle {
-            id: uptimeContainer
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
-                left: parent.left
-            }
-            color: Appearance.colors.colLayer1
-            radius: height / 2
-            implicitWidth: uptimeRow.implicitWidth + 24
-            implicitHeight: uptimeRow.implicitHeight + 8
-            
-            Row {
-                id: uptimeRow
-                anchors.centerIn: parent
-                spacing: 8
-                CustomIcon {
-                    id: distroIcon
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 25
-                    height: 25
-                    source: SystemInfo.distroIcon
-                    colorize: true
-                    color: Appearance.colors.colOnLayer0
-                }
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnLayer0
-                    text: Translation.tr("Up %1").arg(DateTime.uptime)
-                    textFormat: Text.MarkdownText
-                }
-            }
-        }
-
-        ButtonGroup {
-            id: systemButtonsRow
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
-                right: parent.right
-            }
-            color: Appearance.colors.colLayer1
-            padding: 4
-
-            QuickToggleButton {
-                toggled: root.editMode
-                visible: Config.options.sidebar.quickToggles.style === "android"
-                buttonIcon: "edit"
-                onClicked: root.editMode = !root.editMode
-                StyledToolTip {
-                    text: Translation.tr("Edit quick toggles") + (root.editMode ? Translation.tr("\nLMB to enable/disable\nRMB to toggle size\nScroll to swap position") : "")
-                }
-            }
-            QuickToggleButton {
-                toggled: false
-                buttonIcon: "restart_alt"
-                onClicked: {
-                    Compositor.reloadConfig()
-                    Quickshell.reload(true);
-                }
-                StyledToolTip {
-                    text: Translation.tr("Reload Niri & Quickshell")
-                }
-            }
-            QuickToggleButton {
-                toggled: false
-                buttonIcon: "settings"
-                onClicked: {
-                    GlobalStates.sidebarRightOpen = false;
-                    Quickshell.execDetached(["qs", "-p", root.settingsQmlPath]);
-                }
-                StyledToolTip {
-                    text: Translation.tr("Settings")
-                }
-            }
-            QuickToggleButton {
-                toggled: false
-                buttonIcon: "power_settings_new"
-                onClicked: {
-                    GlobalStates.sessionOpen = true;
-                }
-                StyledToolTip {
-                    text: Translation.tr("Session")
-                }
-            }
+    Component {
+        id: todayPage
+        TodayPage {
+            onBack: root.openPage("home")
         }
     }
 }
